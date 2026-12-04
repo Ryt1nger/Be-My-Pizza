@@ -1,0 +1,14 @@
+/* Additional motion only; preserve existing transitions, dropdowns and modal. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+ .bmp-desktop :is(.d-favorite,.bmp-card-favorite)[aria-pressed=true] svg{animation:bmp-desktop-review-heart .44s cubic-bezier(.22,.72,.24,1)}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .bmp-desktop :is(.d-product-art,.bmp-pizza-card>div:first-child>button:first-child,.bmp-menu-small-card>button:first-child) img{transition:scale .42s cubic-bezier(.22,.72,.24,1);transform-origin:center}
+ .bmp-desktop :is(.d-product-art,.bmp-pizza-card>div:first-child>button:first-child,.bmp-menu-small-card>button:first-child):hover img{scale:1.025}
+}
+@keyframes bmp-desktop-review-heart{0%{scale:.88}55%{scale:1.10}100%{scale:1}}
+
+/* Temporary initial-route mask; never applies to the header, portal or mobile. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+ .bmp-desktop .d-main [data-bmp-route-entry-pending]:not(:focus-within){opacity:0}
+}

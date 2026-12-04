@@ -1,0 +1,9 @@
+/* Desktop alpha assets are real RGBA WebP files, not a blend-mode trick.
+   The data attribute is installed and removed by the active desktop layout. */
+@media (min-width:1024px){
+ .bmp-desktop img[data-bmp-transparent-photo],body[data-bmp-desktop-active="true"] > .bmp-product-overlay img[data-bmp-transparent-photo]{mix-blend-mode:normal !important;background:transparent !important;mask-image:none !important;-webkit-mask-image:none !important;}
+ .bmp-desktop :is(.d-product-art,.d-category-art,.bmp-cart-item-image,.bmp-order-product-image) img[data-bmp-transparent-photo],.bmp-desktop .bmp-menu-products-grid img[data-bmp-transparent-photo]{filter:drop-shadow(0 5px 5px rgba(58,38,19,.10));}
+ .bmp-desktop .d-checkout-photo[data-bmp-transparent-photo],.bmp-desktop .bmp-order-item-photo[data-bmp-transparent-photo]{object-fit:contain;}
+ body[data-bmp-desktop-active="true"] > .bmp-product-overlay img[data-bmp-transparent-photo]{object-fit:contain;filter:drop-shadow(0 7px 8px rgba(58,38,19,.10));}
+ .bmp-desktop .d-hero-art img[data-bmp-transparent-photo]{background:transparent;}
+}
