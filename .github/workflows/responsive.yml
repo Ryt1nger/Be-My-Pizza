@@ -4,9 +4,13 @@ on:
     branches: [main]
     paths:
       - 'apps/customer/src/**'
+      - 'apps/customer/desktop/**'
+      - 'scripts/integrated-smoke.mjs'
       - 'apps/customer/index.html'
       - 'scripts/responsive-smoke.mjs'
       - '.github/workflows/responsive.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,8 +39,29 @@ jobs:
           cd apps/customer
           nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort >/tmp/bmp-preview.log 2>&1 &
           sleep 3
-      - name: Check viewport overflow and responsive controls
+      - name: Check mobile and tablet
+        id: mobile
         run: node scripts/responsive-smoke.mjs
+      - name: Check integrated desktop and mobile
+        if: ${{ !cancelled() && (steps.mobile.outcome == 'success' || steps.mobile.outcome == 'failure') }}
+        run: node scripts/integrated-smoke.mjs
+      - name: Build isolated account UI
+        if: ${{ !cancelled() && (steps.mobile.outcome == 'success' || steps.mobile.outcome == 'failure') }}
+        env:
+          VITE_DEMO_PAGES: 'true'
+          VITE_PUBLIC_BASE: /
+          VITE_ACCOUNT_ENABLED: 'true'
+          VITE_SUPABASE_URL: https://account.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa_only
+        run: npm run build
+      - name: Check account interaction with intercepted API
+        if: ${{ !cancelled() && (steps.mobile.outcome == 'success' || steps.mobile.outcome == 'failure') }}
+        run: |
+          cd apps/customer
+          nohup npx vite preview --host 127.0.0.1 --port 4174 --strictPort >/tmp/bmp-account-preview.log 2>&1 &
+          sleep 3
+          cd ../..
+          BMP_ACCOUNT_TEST_URL=http://127.0.0.1:4174/ node scripts/account-ui-smoke.mjs
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4

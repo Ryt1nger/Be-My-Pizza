@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { supabase,useAccountAuth } from '@/features/account/authClient';
+import { AccountProfilePanel } from '@/features/account/AccountProfilePanel';
 import {
   ArrowRight, ChevronRight, Heart, Headset,
   MapPin, ReceiptText, UserRound
@@ -30,9 +32,9 @@ function ProfileRow({to,title,detail,Icon}:RowProps){
 
 export function ProfilePage(){
   const favoriteCount=useFavoritesStore(state=>state.ids.length);
-  const orderCount=useOrdersStore(state=>state.orders.length);
-  // No authenticated session or SMS/OAuth provider is connected yet.
-  // Never invent a user name, phone number, addresses, points, or order history.
+  const {session,ready}=useAccountAuth();
+  const ownerId=session?.user.id??null;
+  const orderCount=useOrdersStore(state=>state.orders.filter(order=>(order.ownerId??null)===ownerId).length);
   return <section className="bmp-account-page bmp-profile-page"
     aria-labelledby="bmp-profile-title">
     <header className="bmp-page-heading">
@@ -40,23 +42,23 @@ export function ProfilePage(){
       <p>Ваш аккаунт и настройки</p>
     </header>
 
-    <div className="bmp-profile-guest">
+    {!ready?<p role="status">Проверяем аккаунт…</p>:supabase&&session?<AccountProfilePanel key={session.user.id} userId={session.user.id} email={session.user.email??''}/>:<div className="bmp-profile-guest">
       <span className="bmp-profile-avatar" aria-hidden="true">
         <UserRound size={43} strokeWidth={1.65}/>
       </span>
       <div className="bmp-profile-guest-copy">
         <h2>Войдите в свой профиль</h2>
-        <p>Чтобы сохранять адреса, видеть заказы и пользоваться бонусами.</p>
+        <p>Сохраняйте адреса и управляйте своим профилем.</p>
       </div>
       <Link to="/auth" className="bmp-profile-login">
         Войти или зарегистрироваться
         <ArrowRight size={20} strokeWidth={2.1} aria-hidden="true"/>
       </Link>
-    </div>
+    </div>}
 
     <h2 className="bmp-profile-section-title">Разделы</h2>
     <div className="bmp-profile-links">
-      <ProfileRow to="/auth" title="Мои адреса" detail="Доступно после входа" Icon={MapPin}/>
+      <ProfileRow to={session?'/profile':'/auth'} title="Мои адреса" detail={session?'Управление адресом в профиле':'Доступно после входа'} Icon={MapPin}/>
       <ProfileRow to="/favorites" title="Избранное" detail={favoriteCount+' товаров'} Icon={Heart}/>
       <ProfileRow to="/orders" title="Мои заказы" detail={orderCount===0?'История заказов':orderCountLabel(orderCount)} Icon={ReceiptText}/>
       <ProfileRow to="/delivery" title="Доставка и оплата" Icon={MapPin}/>

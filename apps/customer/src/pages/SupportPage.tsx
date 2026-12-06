@@ -16,9 +16,7 @@ export function SupportPage(){
   useEffect(()=>{
     if(composerOpen){document.getElementById('bmp-support-composer')?.scrollIntoView({behavior:'smooth',block:'nearest'});}
   },[composerOpen]);
-  const email='support@bemypizza.ru';
-  const mailLink='mailto:'+email+'?subject='+encodeURIComponent('Вопрос по заказу Be My Pizza')+
-    '&body='+encodeURIComponent(message);
+  const [notice,setNotice]=useState(false);
   return <section className="bmp-account-page bmp-support-page" aria-labelledby="bmp-support-title">
     <header className="bmp-page-heading">
       <h1 id="bmp-support-title">Поддержка</h1>
@@ -31,14 +29,14 @@ export function SupportPage(){
         <MessageSquare size={31} strokeWidth={1.9} aria-hidden="true"/>
         <span>Чат<br/>в приложении</span>
       </button>
-      <a className="bmp-support-channel" href="tel:+74951234567">
+      <div className="bmp-support-channel" aria-disabled="true">
         <Phone size={31} strokeWidth={1.9} aria-hidden="true"/>
-        <span>Позвонить<small>+7 (495) 123-45-67</small></span>
-      </a>
-      <a className="bmp-support-channel" href={'mailto:'+email}>
+        <span>Позвонить<small>Скоро</small></span>
+      </div>
+      <div className="bmp-support-channel" aria-disabled="true">
         <Mail size={31} strokeWidth={1.9} aria-hidden="true"/>
-        <span>Написать<small>{email}</small></span>
-      </a>
+        <span>Написать<small>Скоро</small></span>
+      </div>
     </div>
 
     <button type="button" className="bmp-support-chat-row" onClick={()=>setComposerOpen(value=>!value)}
@@ -50,13 +48,14 @@ export function SupportPage(){
 
     {composerOpen&&<div id="bmp-support-composer" className="bmp-support-composer">
       <label htmlFor="bmp-support-message">Ваше сообщение</label>
-      <textarea id="bmp-support-message" value={message} onChange={event=>setMessage(event.target.value)}
+      <textarea id="bmp-support-message" value={message} onChange={event=>{setMessage(event.target.value);setNotice(false);}}
         rows={3} placeholder="Расскажите, чем мы можем помочь" />
-      <p>Отправка откроет почтовое приложение. Онлайн-чат пока не подключён.</p>
-      <a href={mailLink} className={'bmp-support-send'+(!message.trim()?' bmp-support-send--disabled':'')}
-        aria-disabled={!message.trim()} onClick={event=>{if(!message.trim())event.preventDefault();}}>
-        <Send size={18} aria-hidden="true"/> Отправить сообщение
-      </a>
+      <p>Демонстрационная форма. Поддержка пока не подключена, сообщение не будет отправлено.</p>
+      <button type="button" className={'bmp-support-send'+(!message.trim()?' bmp-support-send--disabled':'')}
+        disabled={!message.trim()} onClick={()=>setNotice(true)}>
+        <Send size={18} aria-hidden="true"/> Проверить сообщение
+      </button>
+      {notice&&<p role="status">Сообщение подготовлено. Отправка станет доступна после подключения поддержки.</p>}
     </div>}
 
     <section className="bmp-support-faq" aria-labelledby="bmp-support-faq-title">

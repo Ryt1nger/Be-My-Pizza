@@ -6,6 +6,7 @@ import { catalogGateway } from '@/api';
 import type { Product } from '@/domain/catalog';
 import { useCartStore } from '@/features/cart/cartStore';
 import { useProductSheetStore } from '@/features/product/productSheetStore';
+import { getCartQuote } from '@/features/cart/cartQuote';
 
 const rub=(value:number)=>value.toLocaleString('ru-RU')+' ₽';
 const asset=(path:string)=>import.meta.env.BASE_URL+path.replace(/^\//,'');
@@ -26,10 +27,9 @@ export function CartPage(){
   const clear=useCartStore(state=>state.clear);
   const promoCode=useCartStore(state=>state.promoCode);
   const setPromoCode=useCartStore(state=>state.setPromoCode);
-  const openProduct=useProductSheetStore(state=>state.openProduct);
-  const {data:products=[],isLoading}=useQuery({queryKey:['catalog','cart'],queryFn:()=>catalogGateway.getProducts()});
+  const editProduct=useProductSheetStore(state=>state.editProduct);
+  const {data:products=[],isLoading,isError}=useQuery({queryKey:['catalog','cart'],queryFn:()=>catalogGateway.getProducts()});
   const [code,setCode]=useState(promoCode??'');
-  const promoApplied=promoCode==='PIZZA40';
   const [promoMessage,setPromoMessage]=useState('');
 
   const items=useMemo(()=>lines.map(line=>{
@@ -43,14 +43,13 @@ export function CartPage(){
     return {line,product,variant:selectedVariant,modifiers,unitPrice};
   }).filter((item):item is NonNullable<typeof item>=>item!==null),[lines,products]);
   const count=lines.reduce((sum,line)=>sum+line.quantity,0);
-  const subtotal=items.reduce((sum,item)=>sum+item.unitPrice*item.line.quantity,0);
-  const discount=promoApplied?Math.min(40,subtotal):0;
-  const total=subtotal-discount;
+  const quote=getCartQuote(lines,products,promoCode);
+  const {subtotal,promoDiscount:discount,total}=quote;
 
   const applyCode=()=>{
     if(code.trim().toUpperCase()==='PIZZA40'){
       setPromoCode('PIZZA40');
-      setPromoMessage('Промокод применён — скидка 40 ₽ (демо).');
+      setPromoMessage('Промокод применён — скидка 40 ₽ в предварительном расчёте.');
     }else{
       setPromoCode(null);
       setPromoMessage('Промокод не найден.');
@@ -61,7 +60,7 @@ export function CartPage(){
     <header className="bmp-cart-heading">
       <div className="bmp-page-heading">
         <h1 id="bmp-cart-title">Корзина</h1>
-        <p>{count} {count%10===1&&count%100!==11?'позиция':count%10>=2&&count%10<=4&&(count%100<10||count%100>20)?'позиции':'позиций'} · {rub(total)}</p>
+        <p>{count} {count%10===1&&count%100!==11?'позиция':count%10>=2&&count%10<=4&&(count%100<10||count%100>20)?'позиции':'позиций'} · {quote.complete&&!isLoading&&!isError?rub(total):'Сумма уточняется'}</p>
       </div>
       {lines.length>0&&<button type="button" className="bmp-cart-clear" onClick={()=>{
         if(window.confirm('Очистить корзину?')){clear();setCode('');setPromoMessage('');}
@@ -69,7 +68,9 @@ export function CartPage(){
     </header>
 
     {isLoading&&<p className="bmp-cart-status" role="status">Загружаем корзину…</p>}
-    {!isLoading&&items.length===0&&<div className="bmp-cart-empty">
+    {isError&&<p className="bmp-cart-status" role="alert">Не удалось загрузить корзину. Попробуйте обновить страницу.</p>}
+    {!isLoading&&!isError&&lines.length>0&&!quote.complete&&<div className="bmp-cart-status" role="alert">Некоторые позиции недоступны. Удалите их или очистите корзину перед оформлением.</div>}
+    {!isLoading&&!isError&&lines.length===0&&<div className="bmp-cart-empty">
       <ShoppingBag size={59} strokeWidth={1.4} aria-hidden="true"/>
       <h2>В корзине пока пусто</h2>
       <p>Выберите любимую пиццу — она появится здесь.</p>
@@ -79,12 +80,12 @@ export function CartPage(){
     {items.length>0&&<>
       <div className="bmp-cart-items">
         {items.map(({line,product,variant,modifiers,unitPrice})=><article key={line.key} className="bmp-cart-item">
-          <button type="button" className="bmp-cart-item-image" onClick={()=>openProduct(product.id)} aria-label={'Открыть '+product.name}>
+          <button type="button" className="bmp-cart-item-image" onClick={()=>editProduct(product.id,line.key)} aria-label={'Открыть '+product.name}>
             <CartPizzaPhoto product={product}/>
           </button>
           <div className="bmp-cart-item-content">
             <div className="bmp-cart-item-topline">
-              <button type="button" className="bmp-cart-item-title" onClick={()=>openProduct(product.id)}>{product.name}</button>
+              <button type="button" className="bmp-cart-item-title" onClick={()=>editProduct(product.id,line.key)}>{product.name}</button>
               <button type="button" className="bmp-cart-item-remove" onClick={()=>remove(line.key)} aria-label={'Удалить '+product.name}><X size={22} strokeWidth={1.85}/></button>
             </div>
             <p className="bmp-cart-item-meta">
@@ -120,10 +121,10 @@ export function CartPage(){
       <div className="bmp-cart-summary" aria-label="Сумма заказа">
         <div><span>Сумма заказа</span><span>{rub(subtotal)}</span></div>
         {discount>0&&<div className="bmp-cart-summary-discount"><span>Скидка по акции</span><span>− {rub(discount)}</span></div>}
-        <div><span>Доставка</span><span className="bmp-cart-free">Бесплатно</span></div>
+        <div><span>Доставка</span><span>Уточняется при подключении доставки</span></div>
         <div className="bmp-cart-total"><strong>Итого</strong><strong>{rub(total)}</strong></div>
       </div>
-      <Link to="/checkout" className="bmp-cart-checkout">Оформить заказ <ArrowRight size={26} strokeWidth={2}/></Link>
+      {quote.complete&&!isLoading&&!isError&&<Link to="/checkout" className="bmp-cart-checkout">Оформить заказ <ArrowRight size={26} strokeWidth={2}/></Link>}
     </>}
   </section>;
 }

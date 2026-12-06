@@ -28,6 +28,7 @@
   },
   "include": [
     "src",
+    "desktop/src",
     "vite.config.ts",
     "capacitor.config.ts"
   ]
