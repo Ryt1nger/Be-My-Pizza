@@ -21,7 +21,7 @@ export function DesktopProfile(){
 
 export function DesktopSupport(){
  return <div className="d-account d-support-route">
-  <aside className="d-account-note d-support-disclosure" aria-label="Ограничения демонстрационной версии">Демоверсия: онлайн-чат не подключён. Форма сообщения открывает почтовое приложение. Телефон и адрес почты требуют подтверждения перед использованием.</aside>
+  <aside className="d-account-note d-support-disclosure" aria-label="Ограничения демонстрационной версии">Демоверсия: онлайн-чат и контактные данные будут доступны после подключения поддержки.</aside>
   <div className="d-support-art" aria-hidden="true"><img src={supportPizza} alt="" decoding="async"/></div>
   <SupportPage/>
  </div>;

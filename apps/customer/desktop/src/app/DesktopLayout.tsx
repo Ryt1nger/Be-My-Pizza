@@ -23,6 +23,7 @@ function ActiveLayout(){
  const navigate=useNavigate();
  const deep=useMatch('/product/:slug');
  const selected=useProductSheetStore(s=>s.productId);
+ const editKey=useProductSheetStore(s=>s.editKey);
  const close=useProductSheetStore(s=>s.closeProduct);
  const productId=deep?.params.slug??selected;
  useLayoutEffect(()=>{const prior=document.body.getAttribute('data-bmp-desktop-active');document.body.setAttribute('data-bmp-desktop-active','true');return()=>{if(prior===null)document.body.removeAttribute('data-bmp-desktop-active');else document.body.setAttribute('data-bmp-desktop-active',prior);};},[]);
@@ -30,7 +31,7 @@ function ActiveLayout(){
  useEffect(()=>()=>{close();},[close]);
  const closeModal=()=>{close();if(deep)navigate('/',{replace:true});};
  const isAuth=location.pathname.replace(/\/+$/, '')==='/auth';
- return <div ref={rootRef} className="bmp-desktop" data-bmp-desktop><DesktopHeader/>{isAuth?<div className="d-container d-main d-auth-main"><Outlet/></div>:<main className="d-container d-main"><Outlet/></main>}{productId&&<ProductModal key={productId} productId={productId} onClose={closeModal}/>}</div>;
+ return <div ref={rootRef} className="bmp-desktop" data-bmp-desktop><DesktopHeader/>{isAuth?<div className="d-container d-main d-auth-main"><Outlet/></div>:<main className="d-container d-main"><Outlet/></main>}{productId&&<ProductModal key={productId+':'+(deep?'direct':editKey??'new')} productId={productId} editKey={deep?null:editKey} onClose={closeModal}/>}</div>;
 }
 export function DesktopLayout(){
  const wide=useDesktopWidth();

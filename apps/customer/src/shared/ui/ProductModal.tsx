@@ -11,12 +11,13 @@ import { ProductPhoto } from '@/shared/ui/ProductPhoto';
 const formatRub=(amount:number)=>amount.toLocaleString('ru-RU')+' ₽';
 const photoAddons=new Set(['mozzarella','bacon','mushrooms','jalapeno']);
 
-export function ProductModal({productId,onClose}:{productId:string;onClose:()=>void}){
+export function ProductModal({productId,onClose,editKey=null}:{productId:string;onClose:()=>void;editKey?:string|null}){
   const {data:product,isLoading}=useQuery({
     queryKey:['catalog','product',productId],
     queryFn:()=>catalogGateway.getProduct(productId)
   });
   const add=useCartStore(state=>state.add);
+  const replaceLine=useCartStore(state=>state.replaceLine);
   const cartLines=useCartStore(state=>state.lines);
   const setCartQuantity=useCartStore(state=>state.setQuantity);
   const removeCartLine=useCartStore(state=>state.remove);
@@ -33,12 +34,13 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
   useEffect(()=>{onCloseRef.current=onClose;},[onClose]);
 
   useEffect(()=>{
-    setVariantId(product?.variants[0]?.id??'');
-    setSelected([]);
+    const existing=editKey?useCartStore.getState().lines.find(line=>line.key===editKey):undefined;
+    setVariantId(existing?.variantId??product?.variants[0]?.id??'');
+    setSelected(existing?.modifierIds??[]);
     setAddedKey(null);
     closingRef.current=false;
     setClosing(false);
-  },[product?.id]);
+  },[product?.id,editKey]);
 
   const requestClose=useCallback(()=>{
     if(closingRef.current)return;
@@ -96,10 +98,10 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
     };
   },[requestClose]);
 
-  const toggleModifier=(modifierId:string,groupMax:number)=>{
+  const toggleModifier=(modifierId:string,groupMax:number,groupIds:string[])=>{
     setSelected(previous=>previous.includes(modifierId)
       ?previous.filter(id=>id!==modifierId)
-      :previous.length<groupMax?[...previous,modifierId]:previous);
+      :previous.filter(id=>groupIds.includes(id)).length<groupMax?[...previous,modifierId]:previous);
   };
   const selectedVariant=product?.variants.find(v=>v.id===variantId);
   const base=selectedVariant?.priceRub??product?.priceRub??null;
@@ -109,15 +111,18 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
     ?[product.id,variantId||'base',...[...selected].sort()].join(':')
     :'';
   const cartLine=cartLines.find(line=>line.key===currentKey);
-  const isAdded=addedKey===currentKey&&Boolean(cartLine);
-  const count=isAdded?(cartLine?.quantity??0):1;
+  const editingLine=editKey?cartLines.find(line=>line.key===editKey):undefined;
+  const isAdded=!editKey&&addedKey===currentKey&&Boolean(cartLine);
+  const count=editingLine?.quantity??(isAdded?(cartLine?.quantity??0):1);
   const total=base===null?null:(base+extraPrice)*count;
   const activeVariantIndex=Math.max(0,product?.variants.findIndex(v=>v.id===variantId)??0);
 
   const addToCart=()=>{
     if(!product||base===null)return;
     const modifiers=[...selected].sort();
-    add({key:currentKey,productId:product.id,variantId:variantId||undefined,modifierIds:modifiers,quantity:1});
+    const line={key:currentKey,productId:product.id,variantId:variantId||undefined,modifierIds:modifiers,quantity:1};
+    if(editKey){if(editingLine){replaceLine(editKey,line);requestClose();}return;}
+    add(line);
     setAddedKey(currentKey);
   };
   const adjustQuantity=(delta:number)=>{
@@ -127,8 +132,8 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
     else setCartQuantity(currentKey,next);
   };
   const goToCart=()=>{
+    onCloseRef.current();
     navigate('/cart');
-    requestClose();
   };
 
   return createPortal(<div className={'bmp-product-overlay'+(closing?' bmp-product-overlay--closing':'')}
@@ -188,7 +193,7 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
                 {group.modifiers.map(mod=><button type="button" key={mod.id}
                   className={'bmp-product-extra'+(selected.includes(mod.id)?' bmp-product-extra--selected':'')}
                   aria-pressed={selected.includes(mod.id)}
-                  onClick={()=>toggleModifier(mod.id,group.maxSelected)}>
+                  disabled={mod.priceRub===null} onClick={()=>toggleModifier(mod.id,group.maxSelected,group.modifiers.map(m=>m.id))}>
                   <span className="bmp-product-extra-visual" aria-hidden="true">
                     {photoAddons.has(mod.id)
                       ?<img className="bmp-product-ingredient-photo"
@@ -222,9 +227,9 @@ export function ProductModal({productId,onClose}:{productId:string;onClose:()=>v
               <Plus size={20} strokeWidth={2.3} aria-hidden="true"/>
             </button>
           </div>}
-          <button type="button" className="bmp-product-add" disabled={total===null}
+          <button type="button" className="bmp-product-add" disabled={total===null||Boolean(editKey&&!editingLine)}
             onClick={isAdded?goToCart:addToCart}>
-            <span>{total===null?'Цена уточняется':isAdded?'Перейти в корзину':'Добавить в корзину'}</span>
+            <span>{total===null?'Цена уточняется':editKey?'Сохранить изменения':isAdded?'Перейти в корзину':'Добавить в корзину'}</span>
             {total!==null&&<strong>{formatRub(total)}</strong>}
           </button>
         </div>

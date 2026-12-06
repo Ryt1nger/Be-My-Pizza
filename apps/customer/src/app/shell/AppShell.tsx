@@ -59,6 +59,7 @@ export function AppShell(){
   const menuFlowActive=isCartPage||location.pathname==='/checkout';
   const cartCount=useCartStore(s=>s.lines.reduce((sum,line)=>sum+line.quantity,0));
   const selectedProductId=useProductSheetStore(s=>s.productId);
+  const editKey=useProductSheetStore(s=>s.editKey);
   const closeProduct=useProductSheetStore(s=>s.closeProduct);
   const cartBarVisible=cartBarEligible&&cartCount>0&&!drawerOpen&&!selectedProductId;
 
@@ -221,6 +222,6 @@ export function AppShell(){
         </div>
       </aside>
     </div>
-    {selectedProductId&&!path.startsWith('/product/')&&<ProductModal key={selectedProductId} productId={selectedProductId} onClose={closeProduct}/>}
+    {selectedProductId&&!path.startsWith('/product/')&&<ProductModal key={selectedProductId+':'+(editKey??'new')} productId={selectedProductId} editKey={editKey} onClose={closeProduct}/>}
   </div>;
 }
