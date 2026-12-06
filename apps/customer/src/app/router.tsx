@@ -8,7 +8,7 @@ import { useDesktopWidth, DesktopLayout, DesktopHome, DesktopMenu, DesktopMenuCa
 } from '../../desktop/src';
 import { AppShell } from '@/app/shell/AppShell';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
-import { CatalogSandboxPage } from '@/pages/CatalogSandboxPage';
+import { RouteErrorPage } from '@/pages/RouteErrorPage';
 import { HomePage } from '@/pages/HomePage';
 import { PromotionsPage } from '@/pages/PromotionsPage';
 import { MenuPage, MenuCategoryPage } from '@/pages/MenuPage';
@@ -31,7 +31,7 @@ function ResponsiveShell(){
     previous.current=desktop;
   },[desktop]);
   return <DesktopSelected.Provider value={desktop}>
-    {desktop?<DesktopLayout/>:auth?<Outlet/>:<AppShell/>}
+    {desktop?<DesktopLayout integrated/>:auth?<Outlet/>:<AppShell/>}
   </DesktopSelected.Provider>;
 }
 function ResponsivePage({mobile,desktop}:{mobile:ReactElement;desktop:ReactElement}){
@@ -39,7 +39,7 @@ function ResponsivePage({mobile,desktop}:{mobile:ReactElement;desktop:ReactEleme
 }
 const adapt=(mobile:ReactElement,desktop:ReactElement)=><ResponsivePage mobile={mobile} desktop={desktop}/>;
 const page=(title:string,reference:string)=>adapt(<PlaceholderPage title={title} reference={reference}/>,<DesktopPlaceholder title={title} reference={reference}/>);
-const routes=[{path:'/',element:<ResponsiveShell/>,children:[
+const routes=[{path:'/',element:<ResponsiveShell/>,errorElement:<RouteErrorPage/>,children:[
   {index:true,element:adapt(<HomePage/>,<DesktopHome/>)},
   {path:'menu',element:adapt(<MenuPage/>,<DesktopMenu/>)},
   {path:'menu/:category',element:adapt(<MenuCategoryPage/>,<DesktopMenuCategory/>)},
@@ -58,7 +58,6 @@ const routes=[{path:'/',element:<ResponsiveShell/>,children:[
   {path:'terms',element:page('Условия использования','юридический текст пока не предоставлен')},
   {path:'privacy',element:page('Политика конфиденциальности','юридический текст пока не предоставлен')},
   {path:'support',element:adapt(<SupportPage/>,<DesktopSupport/>)},
-  {path:'dev/catalog',element:<CatalogSandboxPage/>},
   {path:'*',element:page('Страница не найдена','—')}
 ]}];
 // Pages serves static files without an SPA fallback: use hash URLs only in that build.

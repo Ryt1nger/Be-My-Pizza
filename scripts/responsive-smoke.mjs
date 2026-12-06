@@ -350,7 +350,7 @@ async function runScreen(browser,engine,width,height) {
   await page.locator('.bmp-order-confirmation').waitFor({timeout:15000});
   assert.ok((await page.evaluate(()=>window.scrollY))<=2,
     label+' order confirmation opened mid-scroll instead of at the heading');
-  assert.ok((await page.locator('.bmp-confirmation-intro h1').innerText()).includes('Заказ оформлен'),
+  assert.ok((await page.locator('.bmp-confirmation-intro h1').innerText()).includes('Заказ сохранён'),
     label+' confirmation screen failed');
   assert.equal(await page.locator('.bmp-confirmation-step--current').count(),1,
     label+' demo must not fabricate fulfillment progress');

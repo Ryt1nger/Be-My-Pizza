@@ -49,7 +49,7 @@ export function CartPage(){
   const applyCode=()=>{
     if(code.trim().toUpperCase()==='PIZZA40'){
       setPromoCode('PIZZA40');
-      setPromoMessage('Промокод применён — скидка 40 ₽ (демо).');
+      setPromoMessage('Промокод применён — скидка 40 ₽ в предварительном расчёте.');
     }else{
       setPromoCode(null);
       setPromoMessage('Промокод не найден.');

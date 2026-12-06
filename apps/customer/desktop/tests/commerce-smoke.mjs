@@ -59,10 +59,10 @@ try{
    assert.equal(await amount('.bmp-checkout-total strong'),total);
    await page.getByRole('button',{name:'К определённому времени'}).click();await page.locator('.bmp-checkout-submit').click();await page.getByRole('alert').filter({hasText:'Выберите будущую дату и время.'}).waitFor();
    await page.getByRole('button',{name:/Как можно скорее/}).click();await page.locator('input[name="payment-method"][value="cash"]').check();await capture('checkout');
-   await page.locator('.bmp-checkout-submit').click();await page.waitForURL('**/#/orders/*');await page.getByRole('heading',{name:'Заказ оформлен!'}).waitFor();
+   await page.locator('.bmp-checkout-submit').click();await page.waitForURL('**/#/orders/*');await page.getByRole('heading',{name:'Заказ сохранён'}).waitFor();
    const order=(await orders()).orders[0];assert.equal(order.status,'demo-created');assert.equal(order.total,total);assert.equal(order.discount,discount);assert.equal(order.comment,'Тест самовывоза');assert.equal(order.address,'');assert.equal(order.payment,'cash');assert.equal(order.fulfillment,'pickup');assert.deepEqual(order.items.map(i=>i.line.key),fixtures.map(i=>i.key));assert.equal((await cart()).lines.length,0);assert.equal((await cart()).promoCode,null);
    assert.equal(await page.locator('.bmp-confirmation-step--current').count(),1);assert.equal(await page.locator('.bmp-confirmation-step--future').count(),4);await capture('confirmation');
-   await page.reload();await page.getByRole('heading',{name:'Заказ оформлен!'}).waitFor();await page.locator('.bmp-order-primary-action').click();await page.waitForURL('**/#/orders');await page.locator('.bmp-order-history-card').first().waitFor();await capture('history');
+   await page.reload();await page.getByRole('heading',{name:'Заказ сохранён'}).waitFor();await page.locator('.bmp-order-primary-action').click();await page.waitForURL('**/#/orders');await page.locator('.bmp-order-history-card').first().waitFor();await capture('history');
    await page.getByRole('button',{name:'Повторить заказ'}).click();await page.waitForURL('**/#/cart');await page.locator('.bmp-cart-item').first().waitFor();assert.deepEqual((await cart()).lines.map(l=>l.key),fixtures.map(l=>l.key));
    await page.getByRole('button',{name:'Удалить '+pizza.name}).click();assert.equal((await cart()).lines.length,1);
    page.once('dialog',d=>d.accept());await page.locator('.bmp-cart-clear').click();await page.locator('.bmp-cart-empty').waitFor();assert.equal((await cart()).lines.length,0);

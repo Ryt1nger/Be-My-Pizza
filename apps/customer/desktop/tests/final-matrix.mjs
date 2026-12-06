@@ -52,7 +52,7 @@ for(const name of engines){
     await go('/checkout');await page.locator('.bmp-checkout-submit').waitFor();
     await page.getByRole('button',{name:/Самовывоз/}).click();
     await page.locator('.bmp-checkout-submit').click();
-    await page.waitForURL('**/#/orders/*');await page.getByRole('heading',{name:'Заказ оформлен!'}).waitFor();
+    await page.waitForURL('**/#/orders/*');await page.getByRole('heading',{name:'Заказ сохранён'}).waitFor();
     await verify('confirmation');
     await go('/product/'+encodeURIComponent(p.id));const dialog=page.getByRole('dialog');await dialog.getByRole('heading',{name:p.name}).waitFor();assert.equal(await dialog.count(),1);
     await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert.equal(await page.locator('#root').getAttribute('inert'),null);

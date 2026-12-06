@@ -52,7 +52,7 @@ export function OrdersPage(){
                 <h3>Заказ №{order.id}</h3>
                 <time dateTime={order.createdAt}>{orderDate(order.createdAt)}</time>
               </div>
-              <span className="bmp-order-demo-status">Демозаказ</span>
+              <span className="bmp-order-demo-status">Не отправлен</span>
             </div>
             <div className="bmp-order-history-summary">
               <span><ShoppingBag size={17} aria-hidden="true"/> {count} {orderQty(count)}</span>
@@ -82,7 +82,7 @@ export function OrdersPage(){
       </div>
       <p className="bmp-orders-storage-note">
         <Clock3 size={16} aria-hidden="true"/>
-        Здесь хранятся только заказы, созданные в этой демоверсии на данном устройстве.
+        Здесь хранятся заказы, сохранённые на данном устройстве.
         Они не отправлялись в ресторан.
       </p>
     </>}

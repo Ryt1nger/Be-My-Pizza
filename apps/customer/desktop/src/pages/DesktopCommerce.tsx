@@ -13,7 +13,7 @@ import '../styles/commerce.css';
 
 // Presentation only: keep all original mutation, pricing and validation handlers.
 export function DesktopCart(){
- return <div className="d-commerce d-cart-page"><CartPage/><p className="d-commerce-note">Демоверсия: стоимость доставки и заказа показана для демонстрации. Реальная доставка и оплата не подключены.</p></div>;
+ return <div className="d-commerce d-cart-page"><CartPage/><p className="d-commerce-note">Стоимость предварительная. Приём заказов и оплата пока не подключены.</p></div>;
 }
 
 // Read-only item overview. Totals and submission stay in the original form;

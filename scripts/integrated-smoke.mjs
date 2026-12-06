@@ -23,6 +23,7 @@ for(const [name,engine,sizes] of suites){
     assert.equal(await page.locator('.bmp-mobile-dock').count(),0,label+' mobile shell mounted '+route);
     assert.equal(await page.locator('main:visible').count(),1,label+' main landmark '+route);
     await overflow(route);
+    assert.ok((await page.locator('main:visible').innerText()).trim().length>8,label+' empty main '+route);
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
    await go('/profile');
@@ -86,7 +87,7 @@ for(const [name,engine,sizes] of suites){
    await page.locator('.bmp-cart-checkout').click();
    await page.locator('#bmp-checkout-address').fill('Тестовый адрес');
    await page.locator('.bmp-checkout-submit').click();
-   await page.getByRole('heading',{name:'Заказ оформлен!'}).waitFor();
+   await page.getByRole('heading',{name:'Заказ сохранён'}).waitFor();
    assert.equal((await state()).lines.length,0);
    await page.goto(base+'#/menu/pizza');
    await page.locator('.bmp-pizza-card').first().waitFor();
@@ -98,13 +99,15 @@ for(const [name,engine,sizes] of suites){
    await go('/product/pepperoni');
    await dialog.waitFor();
    await page.setViewportSize({width:390,height:844});
-   await dialog.waitFor();
+   await page.locator('.bmp-mobile-dock').waitFor();
+   await dialog.getByRole('heading',{name:'Пепперони'}).waitFor();
+   await dialog.getByRole('button',{name:'Закрыть карточку товара'}).focus();
    await page.keyboard.press('Escape');
    await dialog.waitFor({state:'detached'});
    assert.equal(await page.locator('#root').getAttribute('inert'),null);
    assert.equal(await page.evaluate(()=>document.body.style.overflow==='hidden'||document.documentElement.style.overflow==='hidden'),false);
    console.log('PASS',label);
-  }catch(error){errors.push(label+' '+error.message);await page.screenshot({path:'artifacts/responsive/failed-integrated-'+name+'-'+width+'.png',fullPage:true}).catch(()=>{});}
+  }catch(error){errors.push(label+' '+error.stack);await page.screenshot({path:'artifacts/responsive/failed-integrated-'+name+'-'+width+'.png',fullPage:true}).catch(()=>{});}
   finally{await context.close();}
  }}finally{await browser.close();}
 }

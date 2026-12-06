@@ -20,8 +20,8 @@ export function OrderConfirmationPage(){
 
   const count=order.items.reduce((sum,item)=>sum+item.line.quantity,0);
   const steps=[
-    {name:'Заказ создан',description:'Сохранён в демоверсии',phase:'current'},
-    {name:'Готовим ваш заказ',description:'Ожидает подключения ресторана',phase:'future'},
+    {name:'Заказ создан',description:'Сохранён на устройстве',phase:'current'},
+    {name:'Готовим ваш заказ',description:'Ресторан ещё не получил заказ',phase:'future'},
     {name:'Собираем заказ',description:'Ещё не начато',phase:'future'},
     {name:order.fulfillment==='pickup'?'Готов к выдаче':'Передаём курьеру',
       description:'Ещё не начато',phase:'future'},
@@ -35,13 +35,13 @@ export function OrderConfirmationPage(){
       <span className="bmp-confirmation-check" aria-hidden="true">
         <span><Check size={47} strokeWidth={2.3}/></span>
       </span>
-      <h1 id="bmp-order-confirmation-title">Заказ оформлен!</h1>
+      <h1 id="bmp-order-confirmation-title">Заказ сохранён</h1>
       <p>Мы сохранили его в истории заказов этого устройства.</p>
       <span className="bmp-confirmation-number">Заказ №{order.id}</span>
     </div>
 
     <div className="bmp-confirmation-caution" role="note">
-      Это демоверсия: заказ не отправлен в пиццерию, оплата не проводилась.
+      Заказ сохранён на устройстве, но не отправлен в пиццерию. Оплата не проводилась.
       Статусы доставки пока не обновляются.
     </div>
 

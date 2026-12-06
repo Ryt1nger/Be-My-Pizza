@@ -215,7 +215,7 @@ export function AppShell(){
             <MapPin size={26} strokeWidth={2} aria-hidden="true" className="bmp-drawer-location-icon"/>
             <div className="bmp-drawer-address">
               <strong>Орехово</strong>
-              <span>Доставка ~ 30 мин</span>
+              <span>Условия доставки уточняются</span>
             </div>
             <Link to="/delivery" onClick={closeDrawer} className="bmp-drawer-change">Изменить</Link>
           </div>

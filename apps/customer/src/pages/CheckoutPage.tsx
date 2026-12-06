@@ -238,12 +238,11 @@ export function CheckoutPage(){
       {pickupDiscount>0&&<p className="bmp-checkout-discount">Самовывоз −10%: {orderRub(pickupDiscount)}</p>}
       {promoDiscount>0&&<p className="bmp-checkout-discount">Промокод {promoCode}: скидка {orderRub(promoDiscount)}</p>}
       <p className="bmp-checkout-demo-note">
-        Демоверсия: заказ сохранится только на этом устройстве.
-        Деньги не списываются, информация в пиццерию не отправляется. Используйте тестовые контактные данные.
+        Приём заказов пока не подключён. Вы можете сохранить состав заказа на этом устройстве. Пиццерия его не получит, оплата не проводится. Не вводите реальные контактные данные.
       </p>
       {error&&<p className="bmp-checkout-error" role="alert">{error}</p>}
       <button type="submit" className="bmp-checkout-submit" disabled={isLoading||isError||!lines.length||!quote.complete}>
-        Оформить заказ <ArrowRight size={24} strokeWidth={2.25} aria-hidden="true"/>
+        Сохранить заказ <ArrowRight size={24} strokeWidth={2.25} aria-hidden="true"/>
       </button>
       {(!lines.length||isError)&&<Link to="/cart" className="bmp-checkout-cart-link">
         {isLoading?'Загружаем состав заказа…':'Вернуться в корзину'}

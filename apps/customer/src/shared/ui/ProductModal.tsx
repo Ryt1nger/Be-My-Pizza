@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Check, Flame, Minus, Plus, Ruler, Weight, X } from 'lucide-react';
@@ -31,7 +31,7 @@ export function ProductModal({productId,onClose,editKey=null}:{productId:string;
   const timeoutRef=useRef<number|null>(null);
   const closingRef=useRef(false);
   const onCloseRef=useRef(onClose);
-  useEffect(()=>{onCloseRef.current=onClose;},[onClose]);
+  useLayoutEffect(()=>{onCloseRef.current=onClose;},[onClose]);
 
   useEffect(()=>{
     const existing=editKey?useCartStore.getState().lines.find(line=>line.key===editKey):undefined;
@@ -45,11 +45,12 @@ export function ProductModal({productId,onClose,editKey=null}:{productId:string;
   const requestClose=useCallback(()=>{
     if(closingRef.current)return;
     closingRef.current=true;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onCloseRef.current();return;}
     setClosing(true);
     timeoutRef.current=window.setTimeout(()=>onCloseRef.current(),230);
   },[]);
 
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     // The sheet is portalled outside #root: inert blocks ALL background hit targets,
     // including fixed navigation. Body fixation locks scrolling on iOS and Android.
     const root=document.getElementById('root');
@@ -83,10 +84,10 @@ export function ProductModal({productId,onClose,editKey=null}:{productId:string;
         else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
       }
     };
-    window.addEventListener('keydown',onKey);
+    document.addEventListener('keydown',onKey,true);
     return()=>{
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('keydown',onKey);
+      document.removeEventListener('keydown',onKey,true);
       if(timeoutRef.current!==null)window.clearTimeout(timeoutRef.current);
       if(!hadInert)root?.removeAttribute('inert');
       if(oldAriaHidden===null)root?.removeAttribute('aria-hidden');
@@ -94,7 +95,7 @@ export function ProductModal({productId,onClose,editKey=null}:{productId:string;
       html.style.overflow=oldHtmlOverflow;
       Object.assign(body.style,oldBody);
       window.scrollTo(0,scrollY);
-      oldFocus?.focus();
+      if(oldFocus?.isConnected&&!oldFocus.closest('[inert]'))oldFocus.focus({preventScroll:true});
     };
   },[requestClose]);
 
@@ -104,7 +105,7 @@ export function ProductModal({productId,onClose,editKey=null}:{productId:string;
       :previous.filter(id=>groupIds.includes(id)).length<groupMax?[...previous,modifierId]:previous);
   };
   const selectedVariant=product?.variants.find(v=>v.id===variantId);
-  const base=selectedVariant?.priceRub??product?.priceRub??null;
+  const base=product?.variants.length?(selectedVariant?.priceRub??null):(product?.priceRub??null);
   const extraPrice=product?.modifierGroups.flatMap(g=>g.modifiers).reduce(
     (sum,m)=>sum+(selected.includes(m.id)?(m.priceRub??0):0),0)??0;
   const currentKey=product
