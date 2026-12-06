@@ -4,9 +4,13 @@ on:
     branches: [main]
     paths:
       - 'apps/customer/src/**'
+      - 'apps/customer/desktop/**'
+      - 'scripts/integrated-smoke.mjs'
       - 'apps/customer/index.html'
       - 'scripts/responsive-smoke.mjs'
       - '.github/workflows/responsive.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,7 +40,9 @@ jobs:
           nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort >/tmp/bmp-preview.log 2>&1 &
           sleep 3
       - name: Check viewport overflow and responsive controls
-        run: node scripts/responsive-smoke.mjs
+        run: |
+          node scripts/responsive-smoke.mjs
+          node scripts/integrated-smoke.mjs
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4
