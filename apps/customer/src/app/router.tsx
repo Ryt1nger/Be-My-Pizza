@@ -1,6 +1,7 @@
-import { createContext, useContext, useLayoutEffect, useRef, type ReactElement } from 'react';
-import { createBrowserRouter, createHashRouter, Outlet, useMatch } from 'react-router-dom';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ReactElement } from 'react';
+import { createBrowserRouter, createHashRouter, Outlet, useMatch, useNavigate } from 'react-router-dom';
 import { platform } from '@/platform/runtime';
+import { useAccountAuth } from '@/features/account/authClient';
 import { useProductSheetStore } from '@/features/product/productSheetStore';
 import { useDesktopWidth, DesktopLayout, DesktopHome, DesktopMenu, DesktopMenuCategory,
   DesktopPromotions, DesktopFavorites, DesktopCart, DesktopCheckout, DesktopOrders,
@@ -25,6 +26,14 @@ const DesktopSelected=createContext(false);
 function ResponsiveShell(){
   const desktop=useDesktopWidth()&&!platform.isNative();
   const auth=Boolean(useMatch('/auth'));
+  const navigate=useNavigate();
+  const ready=useAccountAuth(s=>s.ready);
+  useEffect(()=>{
+    const url=new URL(window.location.href);
+    if(!ready||url.searchParams.get('account')!=='1')return;
+    url.searchParams.delete('account');window.history.replaceState(window.history.state,'',url.toString());
+    navigate('/auth',{replace:true});
+  },[ready,navigate]);
   const previous=useRef(desktop);
   useLayoutEffect(()=>{
     if(previous.current!==desktop)useProductSheetStore.getState().closeProduct();

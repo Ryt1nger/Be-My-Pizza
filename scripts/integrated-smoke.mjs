@@ -27,12 +27,8 @@ for(const [name,engine,sizes] of suites){
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
    await go('/profile');
-   await page.getByRole('button',{name:'Попробовать демо-профиль'}).click();
-   await page.getByRole('heading',{name:'Демо-профиль'}).waitFor();
-   await page.getByRole('textbox',{name:'Тестовый адрес'}).fill('Тестовая улица');
-   await page.getByRole('button',{name:'Использовать адрес при оформлении'}).click();
-   await page.getByRole('button',{name:'Выйти из демо-профиля'}).click();
    await page.getByRole('heading',{name:'Войдите в свой профиль'}).waitFor();
+   assert.equal(await page.getByRole('button',{name:'Попробовать демо-профиль'}).count(),0);
    await go('/menu/snacks');
    const favorite=page.locator('.bmp-menu-small-card .bmp-card-favorite').first();
    await favorite.click();assert.equal(await favorite.getAttribute('aria-pressed'),'true');

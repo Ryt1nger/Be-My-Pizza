@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Clock3, Gift, Heart } from 'lucide-react';
 import './auth.css';
+import { supabase } from '@/features/account/authClient';
+import { AccountAuthPage } from '@/features/account/AccountAuthPage';
 
 type Country = {
   code: string;
@@ -56,7 +58,8 @@ const benefits = [
   { title: 'История заказов', subtitle: 'Быстрый повтор в один клик', Icon: Clock3 },
 ];
 
-export function AuthPage() {
+export function AuthPage(){ return supabase?<AccountAuthPage/>:<UnavailableAuthPage/>; }
+function UnavailableAuthPage() {
   // Lock document scrolling on this one-screen route even in browsers without :has().
   // Restore the previous values when navigating back to the catalog.
   useEffect(() => {

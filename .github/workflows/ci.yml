@@ -13,6 +13,12 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Keep dependency lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-lockfile
+          path: package-lock.json
+          retention-days: 7
       - name: Validate catalog
         run: npm run test:catalog
       - name: TypeScript check
