@@ -39,24 +39,24 @@ try{
    await page.getByRole('button',{name:'Apple ID',exact:true}).click();await status.filter({hasText:'Вход через Apple ID пока не подключён.'}).waitFor();
    await page.getByRole('button',{name:'Google',exact:true}).click();await status.filter({hasText:'Вход через Google пока не подключён.'}).waitFor();
    const skip=page.getByRole('link',{name:'Пропустить',exact:true});await skip.focus();await skip.scrollIntoViewIfNeeded();assert.ok(await skip.isVisible());
-   const legal=page.getByRole('link',{name:'Условиями использования',exact:true});await legal.click();await page.waitForURL('**/#/terms');await page.getByText('Информация в этом разделе скоро появится.').waitFor();
+   const legal=page.getByRole('link',{name:'Условиями использования',exact:true});await legal.click();await page.waitForURL('**/#/terms');await page.getByRole('heading',{name:'Условия использования',exact:true}).waitFor();
    await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');
    await go('/auth');await page.getByRole('link',{name:'Политикой конфиденциальности',exact:true}).click();await page.waitForURL('**/#/privacy');
    await go('/auth');await skip.click();await page.waitForURL('**/#/');await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Избранное/}).click();await page.waitForURL('**/#/favorites');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Мои заказы/}).click();await page.waitForURL('**/#/orders');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Поддержка/}).click();await page.waitForURL('**/#/support');
-   await page.getByRole('heading',{name:'Поддержка',exact:true}).waitFor();await page.locator('.d-support-disclosure').filter({hasText:'онлайн-чат не подключён'}).waitFor();
-   assert.equal(await page.locator('a[href^="tel:"]').count(),1);assert.equal(await page.locator('a[href="mailto:support@bemypizza.ru"]').count(),1); // inspect only
+   await page.getByRole('heading',{name:'Поддержка',exact:true}).waitFor();await page.locator('.d-support-disclosure').filter({hasText:'онлайн-чат и контактные данные'}).waitFor();
+   assert.equal(await page.locator('a[href^="tel:"]').count(),0);assert.equal(await page.locator('a[href^="mailto:"]').count(),0);
    await capture('support');
    const faq=page.locator('.bmp-faq-item');assert.equal(await faq.count(),5);await faq.first().locator('summary').focus();await page.keyboard.press('Enter');assert.ok(await faq.first().evaluate(e=>e.open));await page.keyboard.press('Enter');assert.equal(await faq.first().evaluate(e=>e.open),false);
    await page.getByRole('button',{name:/Все вопросы/}).click();assert.equal(await page.locator('.bmp-faq-item[open]').count(),5);await page.getByRole('button',{name:/Свернуть/}).click();
-   await page.locator('.bmp-support-bottom-action').click();const composer=page.locator('#bmp-support-composer');await composer.waitFor();const send=composer.locator('.bmp-support-send');assert.equal(await send.getAttribute('aria-disabled'),'true');
-   const message='Синтетическое тестовое сообщение';await composer.getByRole('textbox',{name:'Ваше сообщение'}).fill(message);assert.equal(await send.getAttribute('aria-disabled'),'false');
-   const href=new URL(await send.getAttribute('href'));assert.equal(href.protocol,'mailto:');assert.equal(href.searchParams.get('body'),message); // no click or external send
+   await page.locator('.bmp-support-bottom-action').click();const composer=page.locator('#bmp-support-composer');await composer.waitFor();const send=composer.locator('.bmp-support-send');assert.ok(await send.isDisabled());
+   const message='Синтетическое тестовое сообщение';await composer.getByRole('textbox',{name:'Ваше сообщение'}).fill(message);assert.ok(await send.isEnabled());
+   await send.click();await composer.getByRole('status').filter({hasText:'Сообщение подготовлено'}).waitFor();
    await capture('support-composer');
    await page.locator('.bmp-support-chat-row').click();await composer.waitFor({state:'detached'});
-   for(const route of ['/delivery','/about','/bonuses','/terms','/privacy','/not-a-real-route']){await go(route);await page.getByText('Информация в этом разделе скоро появится.').waitFor();assert.equal(await page.locator('.d-header').count(),1);}
+   for(const route of ['/delivery','/about','/bonuses','/terms','/privacy','/not-a-real-route']){await go(route);await page.locator('h1:visible').first().waitFor();assert.equal(await page.locator('.d-header').count(),1);}
    await go('/auth');await page.locator('.bmp-auth-form').waitFor();await page.setViewportSize({width:1023,height:768});await page.locator('.bmp-desktop-notice').waitFor();await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');assert.equal(await page.locator('.bmp-auth').count(),0);assert.equal(await page.locator('body[data-bmp-desktop-active]').count(),0);
    await page.setViewportSize({width,height});await page.locator('.bmp-auth-form').waitFor();await page.getByRole('link',{name:'Пропустить',exact:true}).click();await page.waitForURL('**/#/');
    console.log(`PASS ${width}x${height}: guest, auth validation, navigation/scroll, support mail-link/FAQ, placeholders and breakpoint`);

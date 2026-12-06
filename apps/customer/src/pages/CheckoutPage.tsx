@@ -95,7 +95,7 @@ export function CheckoutPage(){
       document.getElementById('bmp-checkout-time')?.focus();
       return;
     }
-    if(contactPhone.trim()&&!/^\+?[\d\s()\-]{10,18}$/.test(contactPhone.trim())){
+    if(contactPhone.trim()&&(!/^\+?[\d\s()\-]{10,20}$/.test(contactPhone.trim())||!/^\d{10,15}$/.test(contactPhone.replace(/\D/g,'')))){
       setError('Проверьте номер телефона.');
       document.getElementById('bmp-checkout-phone')?.focus();return;
     }

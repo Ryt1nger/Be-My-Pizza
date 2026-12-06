@@ -15,7 +15,7 @@ export function DesktopAuth(){
 // Keep the original account rows and live store-derived counts. No fake session.
 export function DesktopProfile(){
  return <div className="d-account d-profile-route"><ProfilePage/>
-  <p className="d-account-note">Личные данные, сохранённые адреса, бонусы и настройки уведомлений пока недоступны. Сейчас доступен гостевой режим.</p>
+  <p className="d-account-note">Настоящая авторизация, бонусы и синхронизация пока не подключены. Демо-профиль доступен для проверки интерфейса.</p>
  </div>;
 }
 

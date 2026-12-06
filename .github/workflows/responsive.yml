@@ -39,10 +39,12 @@ jobs:
           cd apps/customer
           nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort >/tmp/bmp-preview.log 2>&1 &
           sleep 3
-      - name: Check viewport overflow and responsive controls
-        run: |
-          node scripts/responsive-smoke.mjs
-          node scripts/integrated-smoke.mjs
+      - name: Check mobile and tablet
+        id: mobile
+        run: node scripts/responsive-smoke.mjs
+      - name: Check integrated desktop and mobile
+        if: ${{ !cancelled() && (steps.mobile.outcome == 'success' || steps.mobile.outcome == 'failure') }}
+        run: node scripts/integrated-smoke.mjs
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -9,9 +9,9 @@ export function getCartQuote(lines:CartLine[],products:Product[],promoCode:strin
     const p=byId.get(line.productId);
     if(!p){complete=false;continue;}
     const variant=p.variants.find(v=>v.id===line.variantId);
-    const base=variant?.priceRub??p.priceRub;
+    const base=variant?variant.priceRub:p.priceRub;
     const mods=p.modifierGroups.flatMap(g=>g.modifiers).filter(m=>line.modifierIds.includes(m.id));
-    if(base==null||(p.variants.length>0&&!variant)||mods.length!==line.modifierIds.length||mods.some(m=>m.priceRub==null)){
+    if(!Number.isInteger(line.quantity)||line.quantity<1||line.quantity>99||base==null||(p.variants.length>0&&!variant)||mods.length!==line.modifierIds.length||mods.some(m=>m.priceRub==null)){
       complete=false;continue;
     }
     subtotal+=(base+mods.reduce((sum,m)=>sum+(m.priceRub??0),0))*line.quantity;
