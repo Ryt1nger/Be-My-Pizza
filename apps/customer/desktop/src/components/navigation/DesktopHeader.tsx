@@ -17,6 +17,7 @@ export function DesktopHeader(){
  const searchButton=useRef<HTMLButtonElement>(null);
  const searchInput=useRef<HTMLInputElement>(null);
  const location=useLocation();
+ const hideCart=['/cart','/checkout','/profile'].includes(location.pathname.replace(/\/+$/, ''));
  const navigate=useNavigate();
  const count=useCartStore(s=>s.lines.reduce((sum,line)=>sum+line.quantity,0));
  const openProduct=useProductSheetStore(s=>s.openProduct);
@@ -54,8 +55,8 @@ export function DesktopHeader(){
     <button ref={searchButton} className="d-icon" type="button" aria-label="Поиск по меню" aria-expanded={panel==='search'} aria-controls="d-search-panel" onClick={()=>setPanel(p=>p==='search'?null:'search')}><Search/></button>
     <NavLink to="/favorites" className="d-icon" aria-label="Избранное"><Heart/></NavLink>
     <NavLink to="/profile" className="d-icon" aria-label="Профиль"><UserRound/></NavLink>
-    <span className="d-header-separator" aria-hidden="true"/>
-    <Link to="/cart" className="d-cart" aria-label={`Корзина: ${count} товаров`}><span className="d-cart-icon"><ShoppingCart size={26}/>{count>0&&<span className="d-count">{count>99?'99+':count}</span>}</span><span>Корзина</span></Link>
+    {!hideCart&&<><span className="d-header-separator" aria-hidden="true"/>
+    <Link to="/cart" className="d-cart" aria-label={`Корзина: ${count} товаров`}><span className="d-cart-icon"><ShoppingCart size={26}/>{count>0&&<span className="d-count">{count>99?'99+':count}</span>}</span><span>Корзина</span></Link></>}
    </div>
    {panel==='search'&&<section className="d-search-panel" id="d-search-panel" aria-label="Поиск товаров">
     <div className="d-search-field"><Search size={20}/><input ref={searchInput} value={term} onChange={e=>setTerm(e.target.value)} type="search" placeholder="Название или ингредиент" aria-label="Поиск товаров"/><button type="button" className="d-icon" aria-label="Закрыть поиск" onClick={()=>{setPanel(null);searchButton.current?.focus();}}><X size={20}/></button></div>

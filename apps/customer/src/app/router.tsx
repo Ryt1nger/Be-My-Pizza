@@ -1,4 +1,11 @@
-import { createBrowserRouter, createHashRouter } from 'react-router-dom';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactElement } from 'react';
+import { createBrowserRouter, createHashRouter, Outlet, useMatch } from 'react-router-dom';
+import { platform } from '@/platform/runtime';
+import { useProductSheetStore } from '@/features/product/productSheetStore';
+import { useDesktopWidth, DesktopLayout, DesktopHome, DesktopMenu, DesktopMenuCategory,
+  DesktopPromotions, DesktopFavorites, DesktopCart, DesktopCheckout, DesktopOrders,
+  DesktopOrderConfirmation, DesktopAuth, DesktopProfile, DesktopSupport, DesktopPlaceholder
+} from '../../desktop/src';
 import { AppShell } from '@/app/shell/AppShell';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { CatalogSandboxPage } from '@/pages/CatalogSandboxPage';
@@ -14,29 +21,45 @@ import { FavoritesPage } from '@/pages/FavoritesPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { OrdersPage } from '@/pages/OrdersPage';
 import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
-const page=(title:string,reference:string)=><PlaceholderPage title={title} reference={reference}/>;
-const routes=[
-{path:'/auth',element:<AuthPage/>},
-{path:'/',element:<AppShell/>,children:[
-{index:true,element:<HomePage/>},
-{path:'menu',element:<MenuPage/>},
-{path:'menu/:category',element:<MenuCategoryPage/>},
-{path:'product/:slug',element:<ProductRoutePage/>},
-{path:'promotions',element:<PromotionsPage/>},
-{path:'favorites',element:<FavoritesPage/>},
-{path:'profile',element:<ProfilePage/>},
-{path:'cart',element:<CartPage/>},
-{path:'checkout',element:<CheckoutPage/>},
-{path:'orders',element:<OrdersPage/>},
-{path:'orders/:id',element:<OrderConfirmationPage/>},
-{path:'delivery',element:page('Доставка и оплата','информация о доставке и оплате')},
-{path:'about',element:page('О нас','информация о пиццерии')},
-{path:'bonuses',element:page('Бонусная программа','бонусная программа')},
-{path:'terms',element:page('Условия использования','юридический текст пока не предоставлен')},
-{path:'privacy',element:page('Политика конфиденциальности','юридический текст пока не предоставлен')},
-{path:'support',element:<SupportPage/>},
-{path:'dev/catalog',element:<CatalogSandboxPage/>},
-{path:'*',element:page('Страница не найдена','—')}
+const DesktopSelected=createContext(false);
+function ResponsiveShell(){
+  const desktop=useDesktopWidth()&&!platform.isNative();
+  const auth=Boolean(useMatch('/auth'));
+  const previous=useRef(desktop);
+  useLayoutEffect(()=>{
+    if(previous.current!==desktop)useProductSheetStore.getState().closeProduct();
+    previous.current=desktop;
+  },[desktop]);
+  return <DesktopSelected.Provider value={desktop}>
+    {desktop?<DesktopLayout/>:auth?<Outlet/>:<AppShell/>}
+  </DesktopSelected.Provider>;
+}
+function ResponsivePage({mobile,desktop}:{mobile:ReactElement;desktop:ReactElement}){
+  return useContext(DesktopSelected)?desktop:mobile;
+}
+const adapt=(mobile:ReactElement,desktop:ReactElement)=><ResponsivePage mobile={mobile} desktop={desktop}/>;
+const page=(title:string,reference:string)=>adapt(<PlaceholderPage title={title} reference={reference}/>,<DesktopPlaceholder title={title} reference={reference}/>);
+const routes=[{path:'/',element:<ResponsiveShell/>,children:[
+  {index:true,element:adapt(<HomePage/>,<DesktopHome/>)},
+  {path:'menu',element:adapt(<MenuPage/>,<DesktopMenu/>)},
+  {path:'menu/:category',element:adapt(<MenuCategoryPage/>,<DesktopMenuCategory/>)},
+  {path:'product/:slug',element:adapt(<ProductRoutePage/>,<DesktopHome/>)},
+  {path:'promotions',element:adapt(<PromotionsPage/>,<DesktopPromotions/>)},
+  {path:'favorites',element:adapt(<FavoritesPage/>,<DesktopFavorites/>)},
+  {path:'profile',element:adapt(<ProfilePage/>,<DesktopProfile/>)},
+  {path:'cart',element:adapt(<CartPage/>,<DesktopCart/>)},
+  {path:'checkout',element:adapt(<CheckoutPage/>,<DesktopCheckout/>)},
+  {path:'orders',element:adapt(<OrdersPage/>,<DesktopOrders/>)},
+  {path:'orders/:id',element:adapt(<OrderConfirmationPage/>,<DesktopOrderConfirmation/>)},
+  {path:'auth',element:adapt(<AuthPage/>,<DesktopAuth/>)},
+  {path:'delivery',element:page('Доставка и оплата','информация о доставке и оплате')},
+  {path:'about',element:page('О нас','информация о пиццерии')},
+  {path:'bonuses',element:page('Бонусная программа','бонусная программа')},
+  {path:'terms',element:page('Условия использования','юридический текст пока не предоставлен')},
+  {path:'privacy',element:page('Политика конфиденциальности','юридический текст пока не предоставлен')},
+  {path:'support',element:adapt(<SupportPage/>,<DesktopSupport/>)},
+  {path:'dev/catalog',element:<CatalogSandboxPage/>},
+  {path:'*',element:page('Страница не найдена','—')}
 ]}];
 // Pages serves static files without an SPA fallback: use hash URLs only in that build.
 // Browser history routing remains unchanged in local development and native WebView.

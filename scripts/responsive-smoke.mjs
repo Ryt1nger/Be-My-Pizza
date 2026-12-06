@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 
 const BASE = process.env.BMP_TEST_URL || 'http://127.0.0.1:4173/';
 const suites = [
-  ['chromium',chromium,[[320,568],[360,740],[393,852],[430,932],[768,1024],[820,1180],[1024,768],[1280,900]]],
+  ['chromium',chromium,[[320,568],[360,740],[393,852],[430,932],[768,1024],[820,1180],[1023,768]]],
   ['firefox',firefox,[[360,740],[393,852],[430,932]]],
   ['webkit',webkit,[[320,568],[360,740],[393,852],[430,932]]]
 ];
@@ -37,6 +37,10 @@ async function runScreen(browser,engine,width,height) {
  try {
   await page.goto(BASE+'#/',{waitUntil:'domcontentloaded'});
   await page.locator('.bmp-pizza-card').first().waitFor({timeout:15000});
+  if(width<768){
+    assert.equal(await page.locator('.bmp-mobile-cart-bar').count(),0,label+' empty mobile cart must be hidden');
+    assert.equal(await page.locator('.bmp-header-action[aria-label^="Корзина"]').count(),0,label+' old mobile cart must be removed');
+  }
   // Three image-backed offers: indicators are below the clipped hero,
   // and all assets must be bundled in the published build.
   assert.equal(await page.locator('.bmp-promo-dot').count(),3,
@@ -296,7 +300,7 @@ async function runScreen(browser,engine,width,height) {
   if(width<768){
     const headerControls=await page.locator('.bmp-header-action').evaluateAll(controls=>
       controls.map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})));
-    assert.ok(headerControls.length>=2&&headerControls.every(size=>size.width>=43&&size.height>=43),
+    assert.ok(headerControls.length===1&&headerControls.every(size=>size.width>=43&&size.height>=43),
       label+' top header controls were shrunk on checkout: '+JSON.stringify(headerControls));
   }
   assert.ok((await page.evaluate(()=>window.scrollY))<=2,
