@@ -429,36 +429,12 @@ async function runScreen(browser,engine,width,height) {
   if(engine==='chromium'&&((width===393&&height===852)||(width===768&&height===1024)))
     await page.screenshot({path:'artifacts/responsive/chromium-'+width+'x'+height+'-support.png'});
   await page.goto(BASE+'#/auth',{waitUntil:'domcontentloaded'});
-  await page.locator('.bmp-auth-phone').waitFor({timeout:15000});
+  await page.locator('.bmp-real-auth').waitFor({timeout:15000});
   await checkNoHorizontalOverflow(page,label+' auth');
-  if(height>=690) {
-   await checkVisible(page,'.bmp-auth-phone',label+' auth form');
-   await checkVisible(page,'.bmp-auth-sms',label+' auth SMS action');
-   await checkVisible(page,'.bmp-auth-providers',label+' auth social buttons');
-   await checkVisible(page,'.bmp-auth-skip',label+' auth skip link');
-  }
-  if(width>=660 && height>=600) {
-   const tablet=await page.evaluate(()=>{
-    const frame=document.querySelector('.bmp-auth-frame').getBoundingClientRect();
-    const story=document.querySelector('.bmp-auth-story').getBoundingClientRect();
-    const actions=document.querySelector('.bmp-auth-actions').getBoundingClientRect();
-    const layout=document.querySelector('.bmp-auth-layout');
-    return {
-     viewport:window.innerWidth,frameX:frame.x,frameWidth:frame.width,
-     storyRight:story.right,actionsLeft:actions.left,
-     layout:window.getComputedStyle(layout).display,
-     height:window.innerHeight
-    };
-   });
-   assert.ok(Math.abs(tablet.frameX)<2 && Math.abs(tablet.frameWidth-tablet.viewport)<2,
-     label+' has an artificial narrow frame: '+JSON.stringify(tablet));
-   assert.equal(tablet.layout,'grid',label+' should use two real tablet columns');
-   assert.ok(tablet.storyRight+10<tablet.actionsLeft,
-     label+' tablet story overlaps the sign-in form: '+JSON.stringify(tablet));
-   if(engine==='chromium' && (width===768 || width===820 || width===1024)) {
-     await page.screenshot({path:'artifacts/responsive/'+engine+'-'+width+'x'+height+'-auth.png'});
-   }
-  }
+  await page.getByText('Регистрация пока недоступна.',{exact:false}).waitFor();
+  await page.getByRole('link',{name:'Продолжить без аккаунта'}).scrollIntoViewIfNeeded();
+  await page.getByRole('link',{name:'Продолжить без аккаунта'}).click();
+  await page.getByRole('heading',{name:'Меню',exact:true}).waitFor();
   console.log('PASS',label);
  }catch(error){
   const filename='artifacts/responsive/'+engine+'-'+width+'x'+height+'.png';

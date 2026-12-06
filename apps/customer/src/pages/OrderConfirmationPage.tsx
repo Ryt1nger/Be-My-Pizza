@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { useAccountAuth } from '@/features/account/authClient';
 import {
   ArrowRight, Check, ChevronLeft, Clock3, Headset, MapPin,
   PackageCheck, ShoppingBag, Truck
@@ -11,10 +12,13 @@ import './order-pages.css';
 
 export function OrderConfirmationPage(){
   const {id}=useParams<{id:string}>();
-  const order=useOrdersStore(state=>state.orders.find(item=>item.id===id));
+  const {session,ready}=useAccountAuth();
+  const ownerId=session?.user.id??null;
+  const order=useOrdersStore(state=>state.orders.find(item=>item.id===id&&(item.ownerId??null)===ownerId));
+  if(!ready)return <section className="bmp-order-page"><h1>Загружаем заказ</h1><p role="status">Проверяем историю заказов…</p></section>;
   if(!order)return <section className="bmp-order-page bmp-order-not-found">
     <h1>Заказ не найден</h1>
-    <p>Заказы в демоверсии сохраняются только в этом браузере.</p>
+    <p>Заказ мог быть удалён или сохранён в другом аккаунте или браузере.</p>
     <Link to="/orders">Мои заказы <ArrowRight size={19}/></Link>
   </section>;
 

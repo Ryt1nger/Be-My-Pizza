@@ -28,21 +28,12 @@ try{
    assert.equal(await page.locator('input').count(),0,'no fake personal-data fields');
    await page.evaluate(()=>localStorage.setItem('bmp-favorites',JSON.stringify({state:{ids:['pepperoni']},version:0})));await page.reload();await page.getByRole('heading',{name:'Профиль',exact:true}).waitFor();assert.match(await page.locator('.bmp-profile-links').innerText(),/1 товаров/);
    await capture('guest-profile');
-   await page.locator('.bmp-profile-login').click();await page.waitForURL('**/#/auth');await page.locator('.bmp-auth-form').waitFor();assert.equal(await page.locator('.d-header').count(),1);
+   await page.locator('.bmp-profile-login').click();await page.waitForURL('**/#/auth');await page.locator('.bmp-real-auth').waitFor();assert.equal(await page.locator('.d-header').count(),1);
    await capture('auth');
-   const phone=page.getByRole('textbox',{name:'Введите номер телефона'});const submit=page.getByRole('button',{name:/Получить код/});const status=page.locator('.bmp-auth-notice');
-   await submit.click();await status.filter({hasText:'Введите номер телефона полностью.'}).waitFor();
-   await phone.fill('+7 000 123 45 67');assert.equal(await phone.inputValue(),'(000) 123-45-67');
-   await submit.click();await status.filter({hasText:'Отправка СМС пока не подключена.'}).waitFor();
-   const country=page.getByRole('combobox',{name:'Код страны'});await country.selectOption('BY');assert.equal(await phone.inputValue(),'');
-   await phone.fill('+375 29 000 00 00');assert.equal(await phone.inputValue(),'(29) 000-00-00');await submit.click();await status.filter({hasText:'Отправка СМС пока не подключена.'}).waitFor();
-   await page.getByRole('button',{name:'Apple ID',exact:true}).click();await status.filter({hasText:'Вход через Apple ID пока не подключён.'}).waitFor();
-   await page.getByRole('button',{name:'Google',exact:true}).click();await status.filter({hasText:'Вход через Google пока не подключён.'}).waitFor();
-   const skip=page.getByRole('link',{name:'Пропустить',exact:true});await skip.focus();await skip.scrollIntoViewIfNeeded();assert.ok(await skip.isVisible());
-   const legal=page.getByRole('link',{name:'Условиями использования',exact:true});await legal.click();await page.waitForURL('**/#/terms');await page.getByRole('heading',{name:'Условия использования',exact:true}).waitFor();
-   await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');
-   await go('/auth');await page.getByRole('link',{name:'Политикой конфиденциальности',exact:true}).click();await page.waitForURL('**/#/privacy');
-   await go('/auth');await skip.click();await page.waitForURL('**/#/');await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');
+   await page.getByText('Регистрация пока недоступна.',{exact:false}).waitFor();
+   await page.getByRole('link',{name:'Условия использования',exact:true}).click();await page.waitForURL('**/#/terms');
+   await go('/auth');await page.getByRole('link',{name:'Политика конфиденциальности',exact:true}).click();await page.waitForURL('**/#/privacy');
+   await go('/auth');await page.getByRole('link',{name:'Продолжить без аккаунта'}).click();await page.waitForURL('**/#/menu');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Избранное/}).click();await page.waitForURL('**/#/favorites');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Мои заказы/}).click();await page.waitForURL('**/#/orders');
    await go('/profile');await page.locator('.bmp-profile-links').getByRole('link',{name:/Поддержка/}).click();await page.waitForURL('**/#/support');
@@ -57,8 +48,8 @@ try{
    await capture('support-composer');
    await page.locator('.bmp-support-chat-row').click();await composer.waitFor({state:'detached'});
    for(const route of ['/delivery','/about','/bonuses','/terms','/privacy','/not-a-real-route']){await go(route);await page.locator('h1:visible').first().waitFor();assert.equal(await page.locator('.d-header').count(),1);}
-   await go('/auth');await page.locator('.bmp-auth-form').waitFor();await page.setViewportSize({width:1023,height:768});await page.locator('.bmp-desktop-notice').waitFor();await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');assert.equal(await page.locator('.bmp-auth').count(),0);assert.equal(await page.locator('body[data-bmp-desktop-active]').count(),0);
-   await page.setViewportSize({width,height});await page.locator('.bmp-auth-form').waitFor();await page.getByRole('link',{name:'Пропустить',exact:true}).click();await page.waitForURL('**/#/');
+   await go('/auth');await page.locator('.bmp-real-auth').waitFor();await page.setViewportSize({width:1023,height:768});await page.locator('.bmp-desktop-notice').waitFor();await page.waitForFunction(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden');assert.equal(await page.locator('.bmp-real-auth').count(),0);assert.equal(await page.locator('body[data-bmp-desktop-active]').count(),0);
+   await page.setViewportSize({width,height});await page.locator('.bmp-real-auth').waitFor();await page.getByRole('link',{name:'Продолжить без аккаунта',exact:true}).click();await page.waitForURL('**/#/menu');
    console.log(`PASS ${width}x${height}: guest, auth validation, navigation/scroll, support mail-link/FAQ, placeholders and breakpoint`);
   }finally{await context.close();}
  }

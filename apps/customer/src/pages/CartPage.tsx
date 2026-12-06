@@ -60,7 +60,7 @@ export function CartPage(){
     <header className="bmp-cart-heading">
       <div className="bmp-page-heading">
         <h1 id="bmp-cart-title">Корзина</h1>
-        <p>{count} {count%10===1&&count%100!==11?'позиция':count%10>=2&&count%10<=4&&(count%100<10||count%100>20)?'позиции':'позиций'} · {rub(total)}</p>
+        <p>{count} {count%10===1&&count%100!==11?'позиция':count%10>=2&&count%10<=4&&(count%100<10||count%100>20)?'позиции':'позиций'} · {quote.complete&&!isLoading&&!isError?rub(total):'Сумма уточняется'}</p>
       </div>
       {lines.length>0&&<button type="button" className="bmp-cart-clear" onClick={()=>{
         if(window.confirm('Очистить корзину?')){clear();setCode('');setPromoMessage('');}

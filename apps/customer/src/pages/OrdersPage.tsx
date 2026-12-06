@@ -3,6 +3,7 @@ import {
   ArrowRight, Clock3, History, MapPin, RotateCcw, ShoppingBag
 } from 'lucide-react';
 import { useCartStore } from '@/features/cart/cartStore';
+import { useAccountAuth } from '@/features/account/authClient';
 import {
   useOrdersStore, orderDate, orderQty, orderRub, orderCountLabel, type DemoOrder
 } from '@/features/orders/ordersStore';
@@ -10,7 +11,11 @@ import { OrderItemPhoto } from '@/pages/OrderItemPhoto';
 import './order-pages.css';
 
 export function OrdersPage(){
-  const orders=useOrdersStore(state=>state.orders);
+  const allOrders=useOrdersStore(state=>state.orders);
+  const {session,ready}=useAccountAuth();
+  const ownerId=session?.user.id??null;
+  const orders=ready?allOrders.filter(order=>(order.ownerId??null)===ownerId):[];
+  const removeSavedOrder=useOrdersStore(state=>state.removeSavedOrder);
   const addToCart=useCartStore(state=>state.add);
   const navigate=useNavigate();
 
@@ -28,7 +33,7 @@ export function OrdersPage(){
         ?'Ваша история заказов'
         :'Сохранено '+orderCountLabel(orders.length)}</p>
     </header>
-    {orders.length===0?<div className="bmp-orders-empty" role="status">
+    {!ready?<p role="status">Загружаем историю…</p>:orders.length===0?<div className="bmp-orders-empty" role="status">
       <span className="bmp-orders-empty-icon" aria-hidden="true">
         <ShoppingBag size={53} strokeWidth={1.6}/>
       </span>
@@ -77,6 +82,7 @@ export function OrdersPage(){
                 Повторить заказ
               </button>
             </div>
+            <button type="button" className="mt-3 text-sm text-muted underline" onClick={()=>{if(window.confirm('Удалить сохранённый заказ с этого устройства?'))removeSavedOrder(order.id,ownerId);}}>Удалить сохранённый заказ</button>
           </article>;
         })}
       </div>

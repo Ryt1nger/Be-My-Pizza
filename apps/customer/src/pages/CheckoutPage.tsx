@@ -9,6 +9,7 @@ import { catalogGateway } from '@/api';
 import { useCartStore } from '@/features/cart/cartStore';
 import { getCartQuote } from '@/features/cart/cartQuote';
 import { useCheckoutDraft } from '@/features/orders/checkoutDraft';
+import { useAccountAuth } from '@/features/account/authClient';
 import {
   useOrdersStore, orderRub, type DeliveryTiming, type Fulfillment,
   type OrderItem, type PaymentMethod
@@ -34,6 +35,7 @@ function SbpMark(){
 
 export function CheckoutPage(){
   const navigate=useNavigate();
+  const {session,ready}=useAccountAuth();
   const lines=useCartStore(state=>state.lines);
   const promoCode=useCartStore(state=>state.promoCode);
   const clearCart=useCartStore(state=>state.clear);
@@ -81,7 +83,7 @@ export function CheckoutPage(){
 
   function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(isLoading||isError||!lines.length||orderItems.length!==lines.length||!quote.complete){
+    if(!ready||isLoading||isError||!lines.length||orderItems.length!==lines.length||!quote.complete){
       setError('Состав заказа не загрузился. Вернитесь в корзину.');
       return;
     }
@@ -102,6 +104,7 @@ export function CheckoutPage(){
     setError('');
     // Demo only. No payment gateway, order API or actual restaurant acceptance.
     const id=placeDemoOrder({
+      ownerId:session?.user.id??null,
       fulfillment,
       address:fulfillment==='delivery'?address.trim():'',
       entrance:fulfillment==='delivery'?entrance.trim():'',
@@ -115,6 +118,10 @@ export function CheckoutPage(){
     navigate('/orders/'+encodeURIComponent(id),{replace:true});
   }
 
+  if(!lines.length)return <section className="bmp-order-page bmp-checkout-page">
+    <h1 className="bmp-display text-3xl">Доставка и оплата</h1>
+    <div className="bmp-orders-empty" role="status"><h2>Корзина пуста</h2><p>Добавьте блюда в корзину, чтобы перейти к оформлению.</p><Link className="bmp-order-primary-action" to="/menu">Перейти в меню <ArrowRight size={20}/></Link></div>
+  </section>;
   return <section className="bmp-order-page bmp-checkout-page" aria-labelledby="bmp-checkout-heading">
     <div className="bmp-order-titlebar">
       <Link to="/cart" className="bmp-order-back" aria-label="Вернуться в корзину">
@@ -241,7 +248,7 @@ export function CheckoutPage(){
         Приём заказов пока не подключён. Вы можете сохранить состав заказа на этом устройстве. Пиццерия его не получит, оплата не проводится. Не вводите реальные контактные данные.
       </p>
       {error&&<p className="bmp-checkout-error" role="alert">{error}</p>}
-      <button type="submit" className="bmp-checkout-submit" disabled={isLoading||isError||!lines.length||!quote.complete}>
+      <button type="submit" className="bmp-checkout-submit" disabled={!ready||isLoading||isError||!lines.length||!quote.complete}>
         Сохранить заказ <ArrowRight size={24} strokeWidth={2.25} aria-hidden="true"/>
       </button>
       {(!lines.length||isError)&&<Link to="/cart" className="bmp-checkout-cart-link">

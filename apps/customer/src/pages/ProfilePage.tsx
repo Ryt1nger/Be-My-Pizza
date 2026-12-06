@@ -32,10 +32,9 @@ function ProfileRow({to,title,detail,Icon}:RowProps){
 
 export function ProfilePage(){
   const favoriteCount=useFavoritesStore(state=>state.ids.length);
-  const orderCount=useOrdersStore(state=>state.orders.length);
   const {session,ready}=useAccountAuth();
-  // No authenticated session or SMS/OAuth provider is connected yet.
-  // Never invent a user name, phone number, addresses, points, or order history.
+  const ownerId=session?.user.id??null;
+  const orderCount=useOrdersStore(state=>state.orders.filter(order=>(order.ownerId??null)===ownerId).length);
   return <section className="bmp-account-page bmp-profile-page"
     aria-labelledby="bmp-profile-title">
     <header className="bmp-page-heading">
@@ -49,7 +48,7 @@ export function ProfilePage(){
       </span>
       <div className="bmp-profile-guest-copy">
         <h2>Войдите в свой профиль</h2>
-        <p>Чтобы сохранять адреса, видеть заказы и пользоваться бонусами.</p>
+        <p>Сохраняйте адреса и управляйте своим профилем.</p>
       </div>
       <Link to="/auth" className="bmp-profile-login">
         Войти или зарегистрироваться

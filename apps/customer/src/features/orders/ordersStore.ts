@@ -18,6 +18,7 @@ export type OrderItem = {
 export type DemoOrder = {
   id:string;
   createdAt:string;
+  ownerId?:string|null;
   fulfillment:Fulfillment;
   address:string;
   entrance:string;
@@ -38,6 +39,7 @@ export type NewDemoOrder = Omit<DemoOrder,'id'|'createdAt'|'status'>;
 type OrdersState = {
   orders:DemoOrder[];
   placeDemoOrder:(order:NewDemoOrder)=>string;
+  removeSavedOrder:(id:string,ownerId:string|null)=>void;
 };
 
 export const useOrdersStore=create<OrdersState>()(persist((set)=>({
@@ -48,7 +50,8 @@ export const useOrdersStore=create<OrdersState>()(persist((set)=>({
     const created:DemoOrder={...order,id,createdAt:new Date().toISOString(),status:'demo-created'};
     set(state=>({orders:[created,...state.orders].slice(0,100)}));
     return id;
-  }
+  },
+  removeSavedOrder:(id,ownerId)=>set(state=>({orders:state.orders.filter(order=>order.id!==id||(order.ownerId??null)!==ownerId)}))
 }),{
   name:'bmp-demo-orders-v1',
   storage:createJSONStorage(()=>localStorage),

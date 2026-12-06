@@ -13,3 +13,8 @@
 .bmp-real-auth :focus-visible{outline:2px solid #f65a12;outline-offset:3px}
 @media(min-width:768px){.bmp-real-auth{grid-template-columns:1fr minmax(320px,420px);align-items:center;padding:40px}}
 .bmp-desktop .bmp-real-auth{min-height:calc(100dvh - 100px)}
+
+.bmp-real-auth-story .bmp-real-auth-pizza{width:min(360px,100%);height:clamp(110px,22vh,230px);object-fit:contain;object-position:center;margin:16px 0 0;border-radius:22px}
+.bmp-desktop .bmp-real-auth-brand{display:none}
+@media(max-width:767px){.bmp-real-auth{min-height:100dvh;gap:16px;padding:20px;align-content:start}.bmp-real-auth-story .bmp-real-auth-pizza{height:clamp(85px,18vh,170px);margin-top:8px}.bmp-real-auth-story img{margin-bottom:10px}.bmp-real-auth-form{padding:18px}}
+@media(max-height:650px){.bmp-real-auth-story .bmp-real-auth-pizza{display:none}}

@@ -26,6 +26,11 @@ for(const [name,engine,sizes] of suites){
     assert.ok((await page.locator('main:visible').innerText()).trim().length>8,label+' empty main '+route);
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
+   await go('/checkout');await page.getByRole('heading',{name:'Корзина пуста'}).waitFor();
+   await go('/orders/missing-order');await page.getByRole('heading',{name:'Заказ не найден'}).waitFor();
+   await go('/dev/catalog');await page.getByRole('heading',{name:'Страница не найдена'}).waitFor();
+   await go('/menu/invalid');await page.getByRole('heading',{name:'Меню',exact:true}).waitFor();
+   await go('/product/missing-product');await page.getByText('Товар не найден',{exact:true}).waitFor();await page.getByRole('button',{name:'Закрыть карточку товара'}).click();await page.locator('.bmp-product-sheet').waitFor({state:'detached'});
    await go('/profile');
    await page.getByRole('heading',{name:'Войдите в свой профиль'}).waitFor();
    assert.equal(await page.getByRole('button',{name:'Попробовать демо-профиль'}).count(),0);

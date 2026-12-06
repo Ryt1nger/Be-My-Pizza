@@ -6,8 +6,7 @@ import '@/pages/account-pages.css';
 import '../styles/account.css';
 import supportPizza from '../assets/support/pizza-support.webp';
 
-// The original auth page owns phone formatting, country state, validation,
-// provider notices and document scroll lock. Scroll the desktop wrapper instead.
+// Shared account form; no duplicate authentication logic.
 export function DesktopAuth(){
  return <div className="d-auth-route"><AuthPage/></div>;
 }

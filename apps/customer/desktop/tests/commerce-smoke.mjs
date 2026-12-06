@@ -66,7 +66,7 @@ try{
    await page.getByRole('button',{name:'Повторить заказ'}).click();await page.waitForURL('**/#/cart');await page.locator('.bmp-cart-item').first().waitFor();assert.deepEqual((await cart()).lines.map(l=>l.key),fixtures.map(l=>l.key));
    await page.getByRole('button',{name:'Удалить '+pizza.name}).click();assert.equal((await cart()).lines.length,1);
    page.once('dialog',d=>d.accept());await page.locator('.bmp-cart-clear').click();await page.locator('.bmp-cart-empty').waitFor();assert.equal((await cart()).lines.length,0);
-   await go('/checkout');assert.ok(await page.locator('.bmp-checkout-submit').isDisabled());await go('/orders/not-a-real-order');await page.getByRole('heading',{name:'Заказ не найден'}).waitFor();
+   await go('/checkout');await page.getByRole('heading',{name:'Корзина пуста'}).waitFor();await go('/orders/not-a-real-order');await page.getByRole('heading',{name:'Заказ не найден'}).waitFor();
    await page.setViewportSize({width:1023,height:768});await page.locator('.bmp-desktop-notice').waitFor();assert.equal(await page.locator('.d-commerce').count(),0);
    console.log(`PASS ${width}x${height}: add, cart, discounts, validation, demo confirmation, repeat, empty states, breakpoint`);
   }finally{await context.close();}

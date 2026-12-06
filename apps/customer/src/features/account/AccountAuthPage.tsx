@@ -45,9 +45,9 @@ export function AccountAuthPage(){
   finally{setBusy(false);}
  };
  return <main className="bmp-real-auth">
-  <div className="bmp-real-auth-story"><Link to="/" aria-label="На главную"><img src={import.meta.env.BASE_URL+'media/brand/wordmark.webp'} alt="Be My Pizza"/></Link><h1>Ваш любимый вкус — всегда рядом</h1><p>Войдите, чтобы сохранить личные данные и адрес.</p></div>
+  <div className="bmp-real-auth-story"><Link className="bmp-real-auth-brand" to="/" aria-label="На главную"><img src={import.meta.env.BASE_URL+'media/brand/wordmark.webp'} alt="Be My Pizza"/></Link><h1>Ваш любимый вкус — всегда рядом</h1><p>Войдите, чтобы сохранить личные данные и адрес.</p><img className="bmp-real-auth-pizza" src={import.meta.env.BASE_URL+'media/hero/auth-hero.webp'} alt="" loading="eager"/></div>
   <div className="bmp-real-auth-form">
-   {!ready?<p role="status">Проверяем вход…</p>:!supabase?<><h2>Вход в аккаунт</h2><p>Регистрация пока недоступна. Меню и корзина работают без аккаунта.</p></>:session&&!recovery?<><h2>Вы вошли</h2><p>{session.user.email}</p><Link className="bmp-real-auth-primary" to="/profile">Перейти в профиль</Link></>:<>
+   {!ready?<p role="status">Проверяем вход…</p>:!supabase?<><h2>Вход в аккаунт</h2><p>Регистрация пока недоступна. Меню и корзина работают без аккаунта.</p><div className="text-sm flex flex-wrap gap-3"><Link to="/terms">Условия использования</Link><Link to="/privacy">Политика конфиденциальности</Link></div></>:session&&!recovery?<><h2>Вы вошли</h2><p>{session.user.email}</p><Link className="bmp-real-auth-primary" to="/profile">Перейти в профиль</Link></>:<>
     <h2>{recovery?'Новый пароль':mode==='signup'?'Создать аккаунт':mode==='reset'?'Восстановить доступ':'Войти в аккаунт'}</h2>
     <form onSubmit={submit} className="grid gap-3">
       {!recovery&&<label>Email<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>}
@@ -64,6 +64,7 @@ export function AccountAuthPage(){
     </div>}
    </>}
    {notice&&<p role="status">{notice}</p>}
+   {recovery&&<button type="button" className="text-primary underline" onClick={async()=>{if(supabase){await supabase.auth.signOut({scope:'local'});clearRecovery();}}}>Отменить восстановление</button>}
    <Link to="/menu" className="bmp-real-auth-skip">Продолжить без аккаунта</Link>
   </div>
  </main>;
