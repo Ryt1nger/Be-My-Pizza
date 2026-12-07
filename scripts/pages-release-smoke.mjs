@@ -16,6 +16,7 @@ try{
   if(width>=1024){
     await page.locator('.d-promo-carousel').waitFor();
     assert.equal(await page.locator('.d-promo-grid .d-promo').count(),2);
+    assert.equal(await page.locator('.d-promo-controls button').count(),5,'only arrows and three dots');
     await page.getByRole('button',{name:'Следующая акция',exact:true}).click();
     await page.locator('.d-promo-grid [data-promotion-id="code"]').waitFor();
     await page.getByRole('button',{name:'Предыдущая акция',exact:true}).click();

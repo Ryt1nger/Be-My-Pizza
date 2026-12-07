@@ -126,7 +126,6 @@
  .bmp-desktop .d-promo-control:hover{background:var(--d-selected)}
  .bmp-desktop .d-promo-page-dot span{width:7px;height:7px;border-radius:50%;background:#d9d4cd}
  .bmp-desktop .d-promo-page-dot[aria-pressed=true] span{background:var(--d-primary);width:9px;height:9px}
- .bmp-desktop .d-promo-pause{margin-left:4px}
  @keyframes d-promo-enter{from{opacity:.55;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 }
 @media(prefers-reduced-motion:reduce){.bmp-desktop .d-promo-carousel .d-promo{animation:none}}
