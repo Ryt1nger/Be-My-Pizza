@@ -18,3 +18,7 @@
 .bmp-desktop .bmp-real-auth-brand{display:none}
 @media(max-width:767px){.bmp-real-auth{min-height:100dvh;gap:16px;padding:20px;align-content:start}.bmp-real-auth-story .bmp-real-auth-pizza{height:clamp(85px,18vh,170px);margin-top:8px}.bmp-real-auth-story img{margin-bottom:10px}.bmp-real-auth-form{padding:18px}}
 @media(max-height:650px){.bmp-real-auth-story .bmp-real-auth-pizza{display:none}}
+
+/* Restore a real, visible native checkbox after the global appearance reset. */
+.bmp-real-auth-form .bmp-real-auth-consent input[type="checkbox"]{-webkit-appearance:checkbox;appearance:auto;display:inline-block;flex:0 0 20px;width:20px;height:20px;min-width:20px;min-height:20px;margin:2px 0 0;accent-color:#145421;cursor:pointer}
+.bmp-real-auth-form .bmp-real-auth-consent{min-height:44px;cursor:pointer;line-height:1.45}

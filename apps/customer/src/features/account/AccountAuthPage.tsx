@@ -14,7 +14,7 @@ export function AccountAuthPage(){
  const [busy,setBusy]=useState(false);
  const [notice,setNotice]=useState('');
  const [error,setError]=useState('');
- const change=(next:Mode)=>{setMode(next);setPassword('');setConfirmation('');setNotice('');setError('');};
+ const change=(next:Mode)=>{setMode(next);setPassword('');setConfirmation('');setConsent(false);setNotice('');setError('');};
  const submit=async(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(!supabase||busy)return;
   setError('');setNotice('');

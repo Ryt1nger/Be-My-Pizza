@@ -9,3 +9,6 @@ Production prerequisites:
 - Supply only the HTTPS URL and publishable client key at build time (see apps/customer/.env.example). Set VITE_ACCOUNT_ENABLED=true only after approved policy/terms, schema and email delivery are validated. Production publishing must remain gated.
 - Orders remain local and unsubmitted. No payment or POS connector. Validate real signup, recovery and logout on an isolated staging build before activation.
 - Package version pinned; generate and commit npm lockfile before release (the original repository had no lockfile).
+
+## Staging
+A dedicated Be My Pizza Staging project exists in eu-central-1 (ref tdupozootoatlljegkud). The profile schema has been applied. Do not send real customer personal data there. Public release needs a compliant account environment, verified SMTP, legal documents and a configured redirect allowlist.

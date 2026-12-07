@@ -42,7 +42,10 @@ try{
    await page.getByLabel('Email',{exact:true}).fill(email);
    await page.getByLabel('Пароль',{exact:true}).fill(password);
    await page.getByLabel('Повторите пароль').fill('different');
-   await page.getByRole('checkbox').check();
+   const consent=page.getByRole('checkbox');
+   assert.ok(await consent.isVisible(),'registration consent must be visible');
+   await consent.check();
+   assert.ok(await consent.isChecked());
    await page.getByRole('button',{name:'Зарегистрироваться',exact:true}).click();
    await page.getByRole('alert').filter({hasText:'Пароли должны совпадать'}).waitFor();
    assert.equal(calls.filter(s=>s.includes('/signup')).length,0);

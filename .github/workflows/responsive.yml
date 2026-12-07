@@ -6,6 +6,7 @@ on:
       - 'apps/customer/src/**'
       - 'apps/customer/desktop/**'
       - 'scripts/integrated-smoke.mjs'
+      - 'scripts/account-ui-smoke.mjs'
       - 'apps/customer/index.html'
       - 'scripts/responsive-smoke.mjs'
       - '.github/workflows/responsive.yml'
