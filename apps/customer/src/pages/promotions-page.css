@@ -65,3 +65,10 @@
  .bmp-offer-info{min-height:228px;padding:24px 27px;max-width:72%}
  .bmp-offer-info h2{font-size:30px}
 }
+
+/* Mobile banners keep their original portrait composition. Compact copy stays
+   in the left safe area and the food remains legible to the right. */
+@media(max-width:699px){
+ .bmp-offer-card,.bmp-offer-info{min-height:232px}
+ .bmp-offer-info{max-width:76%}
+}

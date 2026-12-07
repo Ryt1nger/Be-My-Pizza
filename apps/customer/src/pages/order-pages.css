@@ -417,3 +417,5 @@
     min-height:49px;margin-top:13px;font-size:clamp(14px,3.8vw,16px)
   }
 }
+
+.bmp-order-primary-action>svg,.bmp-checkout-submit>svg{color:inherit;flex:none}

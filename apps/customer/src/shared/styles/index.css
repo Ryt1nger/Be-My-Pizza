@@ -1699,3 +1699,8 @@ button,input,select,textarea{-webkit-appearance:none;appearance:none}
  .bmp-menu-extra-filters--details{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
  .bmp-menu-filters-heading,.bmp-menu-ingredients-filter,.bmp-menu-filter-count{grid-column:1/-1}
 }
+
+/* Brand lockup is used only inside the burger drawer. */
+.bmp-brand-lockup{display:flex;align-items:center;gap:8px;min-width:0}
+.bmp-drawer-wordmark .bmp-brand-lockup-icon{width:36px;height:36px;flex:0 0 36px;object-fit:contain}
+.bmp-drawer-wordmark .bmp-brand-lockup img:not(.bmp-brand-lockup-icon){width:clamp(100px,32vw,142px);height:auto;max-height:40px}

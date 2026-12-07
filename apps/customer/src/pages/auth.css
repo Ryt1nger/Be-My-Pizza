@@ -765,3 +765,11 @@
   .bmp-auth-content {max-width:1450px}
   .bmp-auth-art {width:min(68vw,1040px)}
 }
+
+/* Approved registration composition, with honest unavailable state. */
+.bmp-auth-phone-placeholder{padding:0 12px 0 17px;color:#909090;font-size:clamp(15px,4vw,18px)}
+.bmp-auth-unavailable-field{opacity:.72}
+.bmp-auth-sms:disabled,.bmp-auth-provider:disabled{opacity:.65;cursor:not-allowed}
+.bmp-auth-unavailable{font-size:12px;line-height:1.25;text-align:center;color:#785b42;margin:0}
+@media(max-height:690px){.bmp-auth-unavailable{font-size:11px}}
+@media(max-width:659px){.bmp-auth:has(.bmp-auth-unavailable){--auth-top:clamp(16px,5vh,42px);--auth-bottom:clamp(14px,4vh,30px)}}

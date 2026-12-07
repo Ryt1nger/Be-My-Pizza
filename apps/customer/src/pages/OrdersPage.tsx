@@ -15,7 +15,6 @@ export function OrdersPage(){
   const {session,ready}=useAccountAuth();
   const ownerId=session?.user.id??null;
   const orders=ready?allOrders.filter(order=>(order.ownerId??null)===ownerId):[];
-  const removeSavedOrder=useOrdersStore(state=>state.removeSavedOrder);
   const addToCart=useCartStore(state=>state.add);
   const navigate=useNavigate();
 
@@ -82,7 +81,6 @@ export function OrdersPage(){
                 Повторить заказ
               </button>
             </div>
-            <button type="button" className="mt-3 text-sm text-muted underline" onClick={()=>{if(window.confirm('Удалить сохранённый заказ с этого устройства?'))removeSavedOrder(order.id,ownerId);}}>Удалить сохранённый заказ</button>
           </article>;
         })}
       </div>

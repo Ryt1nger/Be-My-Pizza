@@ -163,7 +163,7 @@ export function AppShell(){
         className="bmp-drawer-panel absolute inset-y-0 left-0">
         <div className="bmp-drawer-content">
           <div className="bmp-drawer-heading">
-            <Link to="/" aria-label="Главная — Be My Pizza" onClick={closeDrawer} className="bmp-drawer-wordmark"><BrandLogo/></Link>
+            <Link to="/" aria-label="Главная — Be My Pizza" onClick={closeDrawer} className="bmp-drawer-wordmark"><BrandLogo withIcon/></Link>
             <button type="button" ref={drawerCloseRef} aria-label="Закрыть меню" onClick={closeDrawer}
               className="bmp-drawer-close"><X size={28} strokeWidth={1.85} aria-hidden="true"/></button>
           </div>

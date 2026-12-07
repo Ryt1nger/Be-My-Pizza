@@ -527,3 +527,7 @@
   .bmp-profile-login{min-height:57px;font-size:17px}
   .bmp-profile-section-title{margin-top:30px}
 }
+
+/* Icons on green primary actions follow the foreground, not the empty-state illustration. */
+.bmp-cart-empty a>svg{color:inherit;margin:0;flex:none}
+.bmp-profile-login>svg,.bmp-cart-checkout>svg,.bmp-support-bottom-action>svg{color:inherit;flex:none}

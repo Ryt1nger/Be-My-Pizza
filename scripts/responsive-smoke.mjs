@@ -432,8 +432,11 @@ async function runScreen(browser,engine,width,height) {
   if(engine==='chromium'&&((width===393&&height===852)||(width===768&&height===1024)))
     await page.screenshot({path:'artifacts/responsive/chromium-'+width+'x'+height+'-support.png'});
   await page.goto(BASE+'#/auth',{waitUntil:'domcontentloaded'});
-  await page.locator('.bmp-real-auth').waitFor({timeout:15000});
+  await page.locator('.bmp-auth').waitFor({timeout:15000});
+  await page.locator('.bmp-auth-art img').waitFor();
+  assert.ok(await page.locator('.bmp-auth-sms').isDisabled());
   await checkNoHorizontalOverflow(page,label+' auth');
+  if(engine==='chromium'&&width===393)await page.screenshot({path:'artifacts/responsive/mobile-auth-restored.png'});
   await page.getByText('Регистрация пока недоступна.',{exact:false}).waitFor();
   await page.getByRole('link',{name:'Продолжить без аккаунта'}).scrollIntoViewIfNeeded();
   await page.getByRole('link',{name:'Продолжить без аккаунта'}).click();
