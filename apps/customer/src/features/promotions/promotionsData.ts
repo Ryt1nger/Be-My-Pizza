@@ -14,25 +14,25 @@ export type Promotion={
 export const promotions:Promotion[]=[
   {
     id:'combo',
-    label:'Комбо для компании',
+    label:'Для компании',
     title:['Комбо','на компанию'],
     description:'2 пиццы 30 см + закуска + 2 напитка',
     href:'/promotions',
     theme:'combo',
     image:'media/promotions/combo-user.webp',
     fallback:'media/promotions/combo-user.webp',
-    details:'Идея для компании: соберите две пиццы, закуску и два напитка. Специальная цена на набор пока не подключена.'
+    details:'Цена набора рассчитывается по меню.'
   },
   {
     id:'pickup',
-    label:'−10% на самовывоз',
+    label:'Самовывоз',
     title:['Забирай','выгоднее'],
-    description:'Скидка 10% при самовывозе',
+    description:'Скидка 10% на заказ',
     href:'/promotions',
     theme:'pickup',
     image:'media/promotions/pickup-pizza.webp',
     fallback:'media/hero/hero-user.webp',
-    details:'Выберите самовывоз на экране оформления заказа, чтобы получить скидку 10%. Пока это функция демонстрационного заказа.'
+    details:'Выберите самовывоз при оформлении.'
   },
   {
     id:'code',
@@ -43,6 +43,6 @@ export const promotions:Promotion[]=[
     theme:'code',
     image:'media/promotions/pizza40-pizza.webp',
     fallback:'media/promotions/combo-user.webp',
-    details:'Введите промокод PIZZA40 в корзине: скидка 40 ₽ применяется к сумме заказа. Работает только в демоверсии.'
+    details:'Скидка рассчитывается в корзине.'
   }
 ];

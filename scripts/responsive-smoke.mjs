@@ -112,6 +112,9 @@ async function runScreen(browser,engine,width,height) {
   await page.locator('.bmp-promotions-page').waitFor({timeout:15000});
   assert.equal(await page.locator('.bmp-offer-card').count(),3,
     label+' offers page must not be a placeholder');
+  assert.equal(await page.locator('.bmp-offer-details').count(),0,label+' offers should not repeat descriptions');
+  assert.equal(await page.locator('.bmp-offer-description').count(),3,label+' each offer needs one concise description');
+  await page.getByText('Комбо — по ценам меню.',{exact:false}).waitFor();
   await checkNoHorizontalOverflow(page,label+' offers listing');
   if(engine==='chromium'&&width===393){
     await page.screenshot({path:'artifacts/responsive/chromium-393x852-promotions.png'});

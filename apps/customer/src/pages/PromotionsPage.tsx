@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgePercent, Check, Copy } from 'lucide-react';
+import { ArrowRight, BadgePercent, Copy } from 'lucide-react';
 import { promotions, type Promotion } from '@/features/promotions/promotionsData';
 import { useCartStore } from '@/features/cart/cartStore';
 import './promotions-page.css';
@@ -30,7 +30,6 @@ function PromotionCard({promo}:{promo:Promotion}){
       <span className="bmp-offer-badge">{promo.label}</span>
       <h2>{promo.title.join(' ')}</h2>
       <p className="bmp-offer-description">{promo.description}</p>
-      <p className="bmp-offer-details">{promo.details}</p>
       {promo.id==='code'
         ?<button type="button" className="bmp-offer-action" onClick={applyPromo}>
           <Copy size={17} strokeWidth={1.9} aria-hidden="true"/>{actionText}
@@ -48,16 +47,12 @@ export function PromotionsPage(){
       <h1 id="bmp-promotions-heading">Акции</h1>
       <p>Вкусные поводы заказать пиццу</p>
     </header>
-    <div className="bmp-offers-note">
-      <BadgePercent size={20} strokeWidth={1.8} aria-hidden="true"/>
-      <span>Скидки сейчас работают в демонстрационном оформлении заказа. Оплата и доставка рестораном не подключены.</span>
-    </div>
     <div className="bmp-offers-grid">
       {promotions.map(promo=><PromotionCard key={promo.id} promo={promo}/>)}
     </div>
     <p className="bmp-offers-bottom">
-      <Check size={18} strokeWidth={2} aria-hidden="true"/>
-      Промокод и скидка за самовывоз рассчитываются в корзине и при оформлении.
+      <BadgePercent size={18} strokeWidth={1.8} aria-hidden="true"/>
+      <span>Скидки учитываются при предварительном расчёте. Комбо — по ценам меню. Приём заказов и оплата пока недоступны.</span>
     </p>
   </section>;
 }
