@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ChevronDown, ChevronLeft, Heart, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, Heart, Search, SlidersHorizontal, X } from 'lucide-react';
 import { catalogGateway } from '@/api';
 import type { Product, ProductCategory } from '@/domain/catalog';
-import { ProductPhoto } from '@/shared/ui/ProductPhoto';
+import { SmallProductCard } from '@/shared/ui/SmallProductCard';
 import { PizzaProductCard } from '@/shared/ui/PizzaProductCard';
-import { useProductSheetStore } from '@/features/product/productSheetStore';
 import { useFavoritesStore } from '@/features/favorites/favoritesStore';
 
 type CategorySlug = 'pizza' | 'snacks' | 'drinks';
@@ -56,33 +55,6 @@ const ingredientFilters = [
 function positionsLabel(count:number){
   const tail=count%10, lastTwo=count%100;
   return count+' '+(lastTwo>=11&&lastTwo<=14?'позиций':tail===1?'позиция':tail>=2&&tail<=4?'позиции':'позиций');
-}
-
-function SmallProductCard({product}:{product:Product}){
-  const open=useProductSheetStore(s=>s.openProduct);
-  const saved=useFavoritesStore(s=>s.ids.includes(product.id));
-  const toggle=useFavoritesStore(s=>s.toggle);
-  return <article className="bmp-menu-small-card group relative min-w-0 overflow-hidden rounded-[22px] bg-[#FFFDF9]">
-    <button type="button" onClick={()=>open(product.id)} className="relative block aspect-square w-full overflow-hidden rounded-t-[22px]" aria-label={'Открыть '+product.name}>
-      <ProductPhoto src={product.imageUrl} alt={product.name} className="h-full w-full object-cover"/>
-    </button>
-    <button type="button" onClick={()=>toggle(product.id)} aria-pressed={saved}
-      aria-label={saved?'Убрать '+product.name+' из избранного':'Добавить '+product.name+' в избранное'}
-      className="bmp-card-favorite absolute right-[1px] top-[1px] z-20 grid h-[44px] w-[44px] place-items-center rounded-full">
-      <Heart size={18} strokeWidth={2.15} fill={saved?'currentColor':'none'} className="text-primary" aria-hidden="true"/>
-    </button>
-    <div className="bmp-product-glass flex min-h-[112px] flex-col rounded-b-[21px] px-3 pb-3 pt-3">
-      <button type="button" onClick={()=>open(product.id)} className="bmp-body-strong text-left text-[14px] leading-5 text-ink">{product.name}</button>
-      {product.description&&<p className="bmp-menu-small-description bmp-body mt-1 text-[11px] leading-[1.3] text-[#69706A]">{product.description}</p>}
-      <div className="mt-auto flex items-end justify-between gap-1 pt-3">
-        <span className="bmp-price text-[20px]">{product.priceRub===null?'Уточняется':product.priceRub+' ₽'}</span>
-        <button type="button" onClick={()=>open(product.id)}
-          aria-label={'Выбрать '+product.name} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#16833D] text-white">
-          <Plus size={22} strokeWidth={2.5} aria-hidden="true"/>
-        </button>
-      </div>
-    </div>
-  </article>;
 }
 
 /** Category banners use owner-supplied photographs; show only populated sections. */

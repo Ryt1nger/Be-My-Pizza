@@ -103,7 +103,9 @@ async function runScreen(browser,engine,width,height) {
   }
   await page.locator('[data-home-extra] .hx-occasion').first().waitFor();
   assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
-  assert.equal(await page.locator('[data-home-extra] .hx-addon-card').count(),4);
+  assert.equal(await page.locator('[data-home-extra] .hx-addon-grid .bmp-menu-small-card').count(),4);
+  const occasionStack=await page.locator('.hx-occasion').evaluateAll(cards=>cards.map(c=>({x:c.getBoundingClientRect().x,y:c.getBoundingClientRect().y})));
+  assert.ok(Math.abs(occasionStack[0].x-occasionStack[1].x)<1&&occasionStack[0].y<occasionStack[1].y&&occasionStack[1].y<occasionStack[2].y,label+' mobile occasion cards stack vertically');
   await page.locator('[data-occasion="duo"]').click();
   assert.equal(await page.locator('.hx-bundle-line').count(),2);
   assert.ok(await page.locator('#hx-bundle-panel').evaluate(el=>el.matches(':modal')));

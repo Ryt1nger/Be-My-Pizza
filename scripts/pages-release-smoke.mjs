@@ -14,7 +14,15 @@ try{
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="wordmark.webp"]')).every(img=>img.complete&&img.naturalWidth>0));
   await page.locator('[data-home-extra] .hx-occasion').first().waitFor();
   assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
-  assert.equal(await page.locator('[data-home-extra] .hx-addon-card').count(),4);
+  assert.equal(await page.locator('[data-home-extra] .hx-addon-grid .bmp-menu-small-card').count(),4);
+  await page.locator('[data-home-extra] .hx-about-link').waitFor();
+  assert.equal(await page.locator('.hx-near-links a').count(),2);
+  if(width<1024){
+    const stack=await page.locator('.hx-occasion').evaluateAll(cards=>cards.map(c=>({x:c.getBoundingClientRect().x,y:c.getBoundingClientRect().y,width:c.getBoundingClientRect().width})));
+    assert.ok(stack[0].x===stack[1].x&&stack[1].x===stack[2].x&&stack[0].y<stack[1].y&&stack[1].y<stack[2].y);
+  }
+  await page.locator('.hx-feature-art img').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hx-feature-art img')).every(img=>img.complete&&img.naturalWidth>0));
   await page.locator('[data-occasion="solo"]').click();
   await page.getByRole('dialog',{name:'Для себя',exact:true}).waitFor();
   assert.ok(await page.locator('#hx-bundle-panel').evaluate(el=>el.matches(':modal')));

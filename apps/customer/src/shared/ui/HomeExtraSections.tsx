@@ -1,19 +1,21 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link,useNavigate } from 'react-router-dom';
-import { ArrowRight, ChefHat, Heart, MapPin, Plus, Users, User, UtensilsCrossed, X } from 'lucide-react';
+import { ArrowRight, ChefHat, Heart, MapPin, Users, User, UtensilsCrossed, X } from 'lucide-react';
 import type { Product } from '@/domain/catalog';
 import { useProductSheetStore } from '@/features/product/productSheetStore';
 import { useCartStore } from '@/features/cart/cartStore';
 import { ProductPhoto } from './ProductPhoto';
+import { SmallProductCard } from './SmallProductCard';
 import './home-extra.css';
 
 const occasions=[
- {id:'solo',title:'Для себя',subtitle:'Любимый вкус и напиток',icon:User,theme:'solo',art:['margherita'],lines:[['margherita',1],['berry-mors',1]]},
- {id:'duo',title:'На двоих',subtitle:'Две пиццы на выбор',icon:Heart,theme:'duo',art:['pepperoni','four-cheeses'],lines:[['pepperoni',1],['four-cheeses',1]]},
- {id:'party',title:'Для компании',subtitle:'Пицца, закуска и напитки',icon:Users,theme:'party',art:['ham-bacon','margherita','french-fries'],lines:[['ham-bacon',1],['margherita',1],['french-fries',1],['berry-mors',2]]}
+ {id:'solo',title:'Для себя',subtitle:'Любимый вкус и напиток',icon:User,theme:'solo',art:['margherita','berry-mors'],lines:[['margherita',1],['berry-mors',1]]},
+ {id:'duo',title:'На двоих',subtitle:'Две любимые пиццы',icon:Heart,theme:'duo',art:['pepperoni','four-cheeses'],lines:[['pepperoni',1],['four-cheeses',1]]},
+ {id:'party',title:'Для компании',subtitle:'Две пиццы, закуска и напитки',icon:Users,theme:'party',art:['ham-bacon','margherita','french-fries'],lines:[['ham-bacon',1],['margherita',1],['french-fries',1],['berry-mors',2]]}
 ] as const;
 type OccasionId=typeof occasions[number]['id'];
 const rub=(n:number)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₽';
+const bannerPhoto=(p:Product)=>'/media/home-art/'+p.id+'.webp';
 const variantFor=(p:Product)=>p.variants.find(v=>v.id==='30')??p.variants[0];
 const priceFor=(p:Product)=>p.variants.length?variantFor(p)?.priceRub??null:p.priceRub;
 const shortDescription=(p:Product)=>p.description?.replace(/^Пицца на тонком тесте с(?:о)?\s+/i,'').replace(/\.$/,'')??'';
@@ -64,7 +66,7 @@ export function HomeExtraSections({products}:{products:Product[]}){
     {available.map(o=><button type="button" key={o.id} className={'hx-occasion hx-occasion--'+o.theme} data-occasion={o.id}
       aria-haspopup="dialog" aria-expanded={selected===o.id} aria-controls={selected===o.id?'hx-bundle-panel':undefined}
       onClick={()=>{setMessage('');setSelected(v=>v===o.id?null:o.id);}}>
-     <div className="hx-occasion-art" aria-hidden="true">{o.art.map((id,i)=>{const p=productById(id);return p?<ProductPhoto key={id} src={p.imageUrl} alt="" className={'hx-occasion-photo hx-occasion-photo--'+i}/>:null;})}</div>
+     <div className="hx-occasion-art" aria-hidden="true">{o.art.map((id,i)=>{const p=productById(id);return p?<ProductPhoto key={id} src={bannerPhoto(p)} alt="" className={'hx-occasion-photo hx-occasion-photo--'+i}/>:null;})}</div>
      <div className="hx-occasion-copy"><o.icon size={17} aria-hidden="true"/><strong>{o.title}</strong><span>{o.subtitle}</span></div>
      <span className="hx-round-arrow" aria-hidden="true"><ArrowRight size={19}/></span>
     </button>)}
@@ -84,7 +86,7 @@ export function HomeExtraSections({products}:{products:Product[]}){
   </section>}
   <div className="hx-food-grid">
    {featured&&<section aria-labelledby="hx-feature-title" className="hx-feature">
-    <div className="hx-feature-art" aria-hidden="true"><ProductPhoto src={featured.imageUrl} alt=""/></div>
+    <div className="hx-feature-art" aria-hidden="true"><ProductPhoto src={bannerPhoto(featured)} alt=""/></div>
     <div className="hx-feature-copy">
      <span className="hx-feature-badge">Рекомендуем попробовать</span>
      <h2 id="hx-feature-title">{featured.name}</h2>
@@ -94,10 +96,7 @@ export function HomeExtraSections({products}:{products:Product[]}){
    </section>}
    {addOns.length>0&&<section aria-labelledby="hx-addons-title" className="hx-addons">
     <div className="hx-heading"><div><h2 id="hx-addons-title">Идеальное дополнение</h2><p>Добавьте к любимой пицце</p></div></div>
-    <div className="hx-addon-grid">{addOns.map(p=><article key={p.id} className="hx-addon-card">
-     <button type="button" className="hx-addon-art" onClick={()=>open(p.id)} aria-label={'Открыть '+p.name}><ProductPhoto src={p.imageUrl} alt={p.name}/></button>
-     <div className="hx-addon-copy"><button type="button" className="hx-addon-name" onClick={()=>open(p.id)}>{p.name}</button><div className="hx-addon-bottom"><strong>{p.priceRub===null?'Уточняется':rub(p.priceRub)}</strong><button type="button" className="hx-plus" aria-label={'Выбрать '+p.name} onClick={()=>open(p.id)}><Plus size={21}/></button></div></div>
-    </article>)}</div>
+    <div className="d-catalog-existing"><div className="bmp-menu-products-grid hx-addon-grid">{addOns.map(p=><SmallProductCard key={p.id} product={p}/>)}</div></div>
     <Link className="hx-menu-link" to="/menu">Смотреть всё меню <ArrowRight size={17}/></Link>
    </section>}
   </div>
@@ -107,7 +106,7 @@ export function HomeExtraSections({products}:{products:Product[]}){
      <div className="hx-values"><span><ChefHat size={23}/>Тонкое тесто</span><span><UtensilsCrossed size={23}/>Разные вкусы</span><span><Heart size={23}/>Для любого повода</span></div>
      <Link to="/about" className="hx-about-link">О пиццерии <ArrowRight size={18}/></Link>
     </div>
-    <div className="hx-about-art" aria-hidden="true">{productById('pepperoni')&&<ProductPhoto src={productById('pepperoni')!.imageUrl} alt=""/>}</div>
+    <div className="hx-about-art" aria-hidden="true">{productById('pepperoni')&&<ProductPhoto src={bannerPhoto(productById('pepperoni')!)} alt=""/>}</div>
    </section>
    <section aria-labelledby="hx-near-title" className="hx-near">
     <div className="hx-near-heading"><span className="hx-near-pin"><MapPin size={26}/></span><div><h2 id="hx-near-title">Мы рядом</h2><p>Пиццерия в Орехово</p></div></div>
