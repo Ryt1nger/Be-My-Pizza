@@ -34,7 +34,7 @@ function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
       <h2>{title}</h2>
       <p className="bmp-offer-description">{description}</p>
       {promo.id==='code'
-        ?<button type="button" className="bmp-offer-action" onClick={applyPromo}>
+        ?<button type="button" className="bmp-offer-action" aria-label="Активировать PIZZA40" onClick={applyPromo}>
           <Copy size={17} strokeWidth={1.9} aria-hidden="true"/>{actionText}
         </button>
         :<Link className="bmp-offer-action" to="/menu/pizza">
