@@ -15,8 +15,8 @@ function CartPizzaPhoto({product}:{product:Product}){
   // Dedicated unsliced cart assets, completely independent of the menu photography.
   const [fallback,setFallback]=useState(false);
   return <img
-    src={fallback?asset(product.imageUrl):asset('/media/cart/'+product.id+'.webp')}
-    onError={()=>{if(!fallback)setFallback(true);}}
+    src={product.category!=='Пиццы'||fallback?asset(product.imageUrl):asset('/media/cart/'+product.id+'.webp')}
+    onError={()=>{if(product.category==='Пиццы'&&!fallback)setFallback(true);}}
     className="bmp-cart-item-photo" alt={product.name} loading="eager" decoding="async"/>;
 }
 
