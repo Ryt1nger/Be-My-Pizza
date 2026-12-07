@@ -147,3 +147,42 @@
  .bmp-desktop .bmp-home-extra .hx-addon-art{width:100%;height:110px}
  .bmp-desktop .bmp-home-extra .hx-addon-copy{padding:12px}
 }
+
+/* Bundle dialog: native top layer blocks the complete application, including
+   fixed mobile navigation. No layout shift when a recommendation is opened. */
+.bmp-home-extra dialog.hx-bundle{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:calc(100dvh - 24px);padding:22px 18px max(18px,env(safe-area-inset-bottom));border:0;border-radius:26px 26px 0 0;background:#fffaf4;color:var(--hx-ink);box-shadow:0 -8px 48px #13251935;overflow:auto;overscroll-behavior:contain}
+.bmp-home-extra dialog.hx-bundle[open]{display:flex;flex-direction:column;gap:12px;animation:hx-sheet-in .2s ease-out}
+.bmp-home-extra dialog.hx-bundle::backdrop{background:rgba(9,24,16,.47);backdrop-filter:blur(3px)}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-heading{align-items:flex-start}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-heading h3{font-size:clamp(25px,6.6vw,32px)}
+.bmp-home-extra dialog.hx-bundle .hx-close{width:39px;height:39px;background:#eeeae2}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-lines{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;overflow:auto}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-line{grid-template-columns:58px minmax(0,1fr) auto;gap:12px;padding:12px 0}
+.bmp-home-extra dialog.hx-bundle .hx-line-photo{width:58px;height:58px}
+.bmp-home-extra dialog.hx-bundle .hx-line-name{font-size:15px;gap:5px}
+.bmp-home-extra dialog.hx-bundle .hx-line-name span{font-size:12px}
+.bmp-home-extra dialog.hx-bundle .hx-line-price{font-size:15px}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-bottom{border-top:1px solid #e8e4da;padding-top:12px;flex-shrink:0}
+.bmp-home-extra dialog.hx-bundle .hx-bundle-bottom>span strong{font-size:25px}
+.bmp-home-extra dialog.hx-bundle .hx-primary{min-height:46px;font-size:15px;padding:12px 22px}
+@keyframes hx-sheet-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:768px){
+ .bmp-home-extra dialog.hx-bundle{inset:0;margin:auto;width:min(560px,calc(100vw - 48px));max-width:560px;max-height:calc(100dvh - 48px);border-radius:29px;padding:28px;box-shadow:0 12px 60px #13251938}
+ .bmp-home-extra dialog.hx-bundle .hx-bundle-heading h3{font-size:32px}
+ .bmp-home-extra dialog.hx-bundle .hx-bundle-line{grid-template-columns:68px minmax(0,1fr) auto;padding:12px 0}
+ .bmp-home-extra dialog.hx-bundle .hx-line-photo{width:68px;height:68px}
+}
+@media(prefers-reduced-motion:reduce){.bmp-home-extra dialog.hx-bundle[open]{animation:none}}
+/* Information cards share the same pill CTAs as the rest of the website. */
+.bmp-home-extra .hx-about-copy,.bmp-home-extra .hx-near{display:flex;flex-direction:column;align-items:flex-start}
+.bmp-home-extra .hx-about-copy{min-height:100%}
+.bmp-home-extra .hx-about-link,.bmp-home-extra .hx-near-links a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:10px 16px;border:1px solid transparent;border-radius:999px;font-size:13px;font-weight:750;line-height:1.2;text-decoration:none;box-shadow:none;width:fit-content;max-width:100%}
+.bmp-home-extra .hx-about-link{margin-top:auto;background:#fffdf9;color:var(--hx-green)}
+.bmp-home-extra .hx-near-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto;max-width:100%}
+.bmp-home-extra .hx-near-links a:first-child{background:var(--hx-green);color:#fff}
+.bmp-home-extra .hx-near-links a:last-child{background:transparent;border-color:#cdd3c3;color:var(--hx-green)}
+.bmp-home-extra :is(.hx-about-link,.hx-near-links a) svg{flex:none;color:inherit;margin:0}
+.bmp-home-extra :is(.hx-about-link,.hx-near-links a):hover{filter:brightness(.96)}
+@media(min-width:1024px){
+ .bmp-desktop .bmp-home-extra .hx-about-link,.bmp-desktop .bmp-home-extra .hx-near-links a{min-height:46px;font-size:clamp(13px,1vw,16px);padding:12px 20px}
+}

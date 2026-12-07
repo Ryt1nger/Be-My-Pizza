@@ -16,11 +16,15 @@ try{
   assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
   assert.equal(await page.locator('[data-home-extra] .hx-addon-card').count(),4);
   await page.locator('[data-occasion="solo"]').click();
-  await page.locator('#hx-bundle-panel').waitFor();
+  await page.getByRole('dialog',{name:'Для себя',exact:true}).waitFor();
+  assert.ok(await page.locator('#hx-bundle-panel').evaluate(el=>el.matches(':modal')));
+  assert.equal(await page.locator('#hx-bundle-panel').evaluate(el=>getComputedStyle(el).position),'fixed');
+  assert.equal(await page.evaluate(()=>document.body.style.position),'fixed');
   assert.equal(await page.locator('.hx-bundle-line').count(),2);
   assert.ok((await page.locator('.hx-bundle-bottom').innerText()).includes('680'));
   await page.locator('.hx-bundle-bottom .hx-primary').click();
   await page.locator('.bmp-cart-item').first().waitFor();
+  assert.equal(await page.evaluate(()=>document.body.style.position),'');
   const bundleLines=await page.evaluate(()=>JSON.parse(localStorage.getItem('bmp-cart-v1')).state.lines);
   assert.deepEqual(bundleLines.map(l=>[l.productId,l.variantId??null,l.quantity]),[['margherita','30',1],['berry-mors',null,1]]);
   await page.evaluate(()=>localStorage.removeItem('bmp-cart-v1'));

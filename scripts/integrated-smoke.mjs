@@ -31,8 +31,10 @@ for(const [name,engine,sizes] of suites){
    assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
    await page.locator('[data-occasion="party"]').click();
    assert.equal(await page.locator('.hx-bundle-line').count(),4);
-   await page.getByRole('button',{name:'Закрыть подборку'}).click();
+   assert.ok(await page.locator('#hx-bundle-panel').evaluate(el=>el.matches(':modal')));
+  await page.keyboard.press('Escape');
    await page.locator('#hx-bundle-panel').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>document.body.style.position),'');
    await overflow('/ home extensions');
    await page.locator('.bmp-pizza-card .bmp-pizza-composition').first().waitFor({state:'visible'});
    const info=await page.locator('.bmp-pizza-card').first().evaluate(card=>{const c=card.querySelector('.bmp-product-glass'),d=c.querySelector('.bmp-pizza-composition'),n=c.querySelector('.bmp-body-strong'),b=c.lastElementChild;return {text:d.textContent.trim(),top:n.getBoundingClientRect().top-card.getBoundingClientRect().top,description:d.getBoundingClientRect().height,actionTop:b.getBoundingClientRect().top,descriptionBottom:d.getBoundingClientRect().bottom,height:card.getBoundingClientRect().height};});
