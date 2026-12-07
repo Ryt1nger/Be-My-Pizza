@@ -94,3 +94,10 @@
  .bmp-promo-track{transition:none!important}
  .bmp-promo-dot span{transition:none}
 }
+
+/* On the offers page the same card is a single, full-size link. Reserve exactly
+   the same text width and arrow position as on the carousel slide. */
+.bmp-promo-content--action{right:0;padding-right:54px}
+.bmp-promo-content--action .bmp-promo-description{right:54px}
+@media(max-width:360px){.bmp-promo-content--action{right:0;padding-right:50px}.bmp-promo-content--action .bmp-promo-description{right:50px}}
+@media(min-width:640px){.bmp-promo-content--action{right:0;padding-right:78px}.bmp-promo-content--action .bmp-promo-description{right:78px}}

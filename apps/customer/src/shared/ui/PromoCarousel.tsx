@@ -18,6 +18,34 @@ function promoBackground(promotion:Promotion){
   return {backgroundImage:[overlay,url(promotion.image),url(promotion.fallback)].join(',')};
 }
 
+/** The same visual card is used on the mobile homepage and offers page.
+ *  Only the arrow action differs: advance the carousel or open the offer.
+ */
+export function PromoBannerCard({promotion,current=true,onNext,actionHref,onActivate,actionLabel}:{
+  promotion:Promotion;current?:boolean;onNext?:()=>void;
+  actionHref?:string;onActivate?:()=>void;actionLabel?:string;
+}){
+  return <article
+    data-promotion-id={promotion.id}
+    className={'bmp-promo-banner bmp-promo-slide bmp-promo-slide--'+promotion.theme}
+    style={promoBackground(promotion)}
+    aria-hidden={!current}>
+    <Link to={actionHref??promotion.href}
+      tabIndex={current?0:-1}
+      aria-label={actionLabel??('Перейти к пиццам: '+promotion.title.join(' '))}
+      onClick={onActivate}
+      className={'bmp-promo-content'+(onNext?'':' bmp-promo-content--action')}>
+      <span className="bmp-promo-badge">{promotion.label}</span>
+      <h2 className="bmp-promo-title">{promotion.title[0]}<br/>{promotion.title[1]}</h2>
+      <p className="bmp-promo-description">{promotion.description}</p>
+      {!onNext&&<span className="bmp-promo-next" aria-hidden="true"><ArrowRight strokeWidth={2.2} size={28}/></span>}
+    </Link>
+    {onNext&&<button type="button" tabIndex={current?0:-1} onClick={onNext} aria-label="Следующая акция" className="bmp-promo-next">
+      <ArrowRight strokeWidth={2.2} size={28} aria-hidden="true"/>
+    </button>}
+  </article>;
+}
+
 export function PromoCarousel(){
   // Prepend the final slide and append the first: transitions across the
   // boundary stay smooth, then we snap invisibly to the matching real slide.
@@ -119,28 +147,9 @@ export function PromoCarousel(){
         onTransitionEnd={event=>{
           if(event.target===event.currentTarget)finishSlide(event.propertyName);
         }}>
-        {slides.map((promotion,index)=>{
-          const current=position===index;
-          return <article key={promotion.id+'-'+index}
-            className={'bmp-promo-banner bmp-promo-slide bmp-promo-slide--'+promotion.theme}
-            style={promoBackground(promotion)}
-            aria-hidden={!current}>
-            <Link to={promotion.href}
-              tabIndex={current?0:-1}
-              aria-label={'Перейти к пиццам: '+promotion.title.join(' ')}
-              className="bmp-promo-content">
-              <span className="bmp-promo-badge">{promotion.label}</span>
-              <h2 className="bmp-promo-title">{promotion.title[0]}<br/>{promotion.title[1]}</h2>
-              <p className="bmp-promo-description">{promotion.description}</p>
-            </Link>
-            <button type="button"
-              tabIndex={current?0:-1}
-              onClick={next} aria-label="Следующая акция"
-              className="bmp-promo-next">
-              <ArrowRight strokeWidth={2.2} size={28} aria-hidden="true"/>
-            </button>
-          </article>;
-        })}
+        {slides.map((promotion,index)=><PromoBannerCard key={promotion.id+'-'+index}
+          promotion={promotion} current={position===index} onNext={next}/>)}
+
       </div>
     </div>
   </section>;

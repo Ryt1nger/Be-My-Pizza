@@ -2,9 +2,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BadgePercent, Copy } from 'lucide-react';
 import { promotions, type Promotion } from '@/features/promotions/promotionsData';
 import { useCartStore } from '@/features/cart/cartStore';
+import { PromoBannerCard } from '@/shared/ui/PromoCarousel';
 import './promotions-page.css';
 
-function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
+function PromotionCard({promo}:{promo:Promotion}){
   const navigate=useNavigate();
   const setPromoCode=useCartStore(state=>state.setPromoCode);
   const hasCart=useCartStore(state=>state.lines.length>0);
@@ -18,9 +19,9 @@ function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
         :'linear-gradient(90deg,rgba(1,71,30,.85),rgba(1,71,30,.18) 68%)')+
       ',url("'+base+promo.image+'")'
   };
-  const label=mobile&&promo.id==='pickup'?'−10% на самовывоз':promo.label;
+  const label=promo.label;
   const title=promo.title.join(' ');
-  const description=mobile&&promo.id==='pickup'?'Скидка 10% при самовывозе':promo.description;
+  const description=promo.description;
   const actionText=promo.id==='combo'?'Собрать набор':promo.id==='pickup'
     ?'Выбрать пиццу':'Активировать PIZZA40';
   function applyPromo(){
@@ -44,6 +45,19 @@ function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
   </article>;
 }
 
+function MobileOfferList(){
+  const hasCart=useCartStore(state=>state.lines.length>0);
+  const setPromoCode=useCartStore(state=>state.setPromoCode);
+  return <div className="bmp-offers-grid bmp-mobile-offer-list">
+    {promotions.map(promo=><div key={promo.id} className="bmp-promo-viewport">
+      <PromoBannerCard promotion={promo}
+        actionHref={promo.id==='code'&&hasCart?'/cart':'/menu/pizza'}
+        actionLabel={promo.id==='code'?'Активировать PIZZA40':promo.id==='combo'?'Собрать набор':'Выбрать пиццу'}
+        onActivate={promo.id==='code'?()=>setPromoCode('PIZZA40'):undefined}/>
+    </div>)}
+  </div>;
+}
+
 export function PromotionsPage({layout='mobile'}:{layout?:'mobile'|'desktop'}={}){
   const mobile=layout==='mobile';
   return <section className={'bmp-promotions-page bmp-promotions-page--'+layout} aria-labelledby="bmp-promotions-heading">
@@ -51,9 +65,9 @@ export function PromotionsPage({layout='mobile'}:{layout?:'mobile'|'desktop'}={}
       <h1 id="bmp-promotions-heading">Акции</h1>
       <p>Вкусные поводы заказать пиццу</p>
     </header>
-    <div className="bmp-offers-grid">
-      {promotions.map(promo=><PromotionCard key={promo.id} promo={promo} mobile={mobile}/>)}
-    </div>
+    {mobile?<MobileOfferList/>:<div className="bmp-offers-grid">
+      {promotions.map(promo=><PromotionCard key={promo.id} promo={promo}/>)}
+    </div>}
     <p className="bmp-offers-bottom">
       <BadgePercent size={18} strokeWidth={1.8} aria-hidden="true"/>
       <span>Скидки учитываются при предварительном расчёте. Комбо — по ценам меню. Приём заказов и оплата пока недоступны.</span>

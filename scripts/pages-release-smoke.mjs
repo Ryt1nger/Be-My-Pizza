@@ -26,14 +26,20 @@ try{
     const geometry=await page.locator('.d-category-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.d-category-card')).map(c=>{const r=c.getBoundingClientRect();return {width:r.width,y:r.y};}));
     assert.ok(geometry[0].width>geometry[1].width*1.8&&Math.abs(geometry[1].y-geometry[2].y)<3,'desktop category layout');
   }
+  const homeOfferVisuals=width<1024?await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent}))):[];
   await page.goto(app.href+'#/promotions',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-promotions-page--desktop':'.bmp-promotions-page--mobile').waitFor();
-  assert.equal(await page.locator('.bmp-offer-card').count(),3);
   if(width<1024){
-    const cards=await page.locator('.bmp-offer-card').evaluateAll(cards=>cards.map(card=>({color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card.querySelector('.bmp-offer-photo')).backgroundImage})));
-    assert.deepEqual(cards.map(c=>c.color),['rgb(14, 87, 48)','rgb(248, 197, 173)','rgb(48, 36, 81)']);
-    for(const [i,name] of ['combo-user.webp','pickup-pizza.webp','pizza40-pizza.webp'].entries())assert.ok(cards[i].photo.includes(name));
-  }
+    const cards=await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
+    assert.equal(cards.length,3);
+    for(const card of cards)assert.deepEqual(card,homeOfferVisuals.find(home=>home.id===card.id));
+    await page.getByRole('link',{name:'Активировать PIZZA40'}).click();
+    await page.locator('.bmp-menu-catalog').waitFor();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bmp-cart-v1')??'{}').state?.promoCode),'PIZZA40');
+    // Keep the remaining guest-flow check independent of the promo scenario.
+    await page.evaluate(()=>localStorage.removeItem('bmp-cart-v1'));
+    await page.reload();
+  }else assert.equal(await page.locator('.bmp-offer-card').count(),3);
   await page.goto(app.href+'#/cart',{waitUntil:'domcontentloaded'});
   const empty=page.locator('.bmp-cart-empty a');await empty.waitFor();
   assert.ok(await empty.evaluate(el=>getComputedStyle(el).color===getComputedStyle(el.querySelector('svg')).color),'empty cart CTA arrow must match text');

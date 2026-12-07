@@ -68,17 +68,5 @@
 
 
 
-/* Mobile keeps the approved original photo-backed layout. Desktop has its
-   own wrapper, and must not substitute its cropped assets on mobile. */
-.bmp-promotions-page--mobile .bmp-offer-card,
-.bmp-promotions-page--mobile .bmp-offer-info{min-height:232px}
-.bmp-promotions-page--mobile .bmp-offer-photo{inset:0;background-size:100% 100%,cover;background-position:center right}
-.bmp-promotions-page--mobile .bmp-offer-info{max-width:75%;padding:18px 20px}
-.bmp-promotions-page--mobile .bmp-offer-description{margin:8px 0 15px}
-.bmp-promotions-page--mobile .bmp-offer-action>svg{flex:none;color:inherit}
-@media(max-width:360px){.bmp-promotions-page--mobile .bmp-offer-info{max-width:85%;padding:16px}}
-@media(min-width:700px){
- .bmp-promotions-page--mobile .bmp-offer-card,.bmp-promotions-page--mobile .bmp-offer-info{min-height:250px}
- .bmp-promotions-page--mobile .bmp-offer-card:first-child,.bmp-promotions-page--mobile .bmp-offer-card:first-child .bmp-offer-info{min-height:265px}
- .bmp-promotions-page--mobile .bmp-offer-info{max-width:72%;padding:24px 27px}
-}
+/* Reuse the homepage card and its viewport unchanged, but stack all offers. */
+.bmp-promotions-page--mobile .bmp-mobile-offer-list{grid-template-columns:minmax(0,1fr);gap:14px}
