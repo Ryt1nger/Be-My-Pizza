@@ -1704,3 +1704,6 @@ button,input,select,textarea{-webkit-appearance:none;appearance:none}
 .bmp-brand-lockup{display:flex;align-items:center;gap:8px;min-width:0}
 .bmp-drawer-wordmark .bmp-brand-lockup-icon{width:36px;height:36px;flex:0 0 36px;object-fit:contain}
 .bmp-drawer-wordmark .bmp-brand-lockup img:not(.bmp-brand-lockup-icon){width:clamp(100px,32vw,142px);height:auto;max-height:40px}
+
+/* Use the actual owner's new compact mark, never the older lettering. */
+.bmp-drawer-wordmark .bmp-brand-lockup-icon{border-radius:50%;background:#fff}

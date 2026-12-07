@@ -4,10 +4,9 @@ import { ArrowRight, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { catalogGateway } from '@/api';
 import type { Product } from '@/domain/catalog';
-import { promotions } from '@/features/promotions/promotionsData';
 import { PizzaProductCard } from '@/shared/ui/PizzaProductCard';
 import { CompactProductCard } from '../components/catalog/CompactProductCard';
-import { PromotionBanner } from '../components/ui/PromotionBanner';
+import { DesktopPromoCarousel } from '../components/ui/DesktopPromoCarousel';
 import { animateHomeRail } from '../hooks/animateHomeRail';
 import '../styles/catalog.css';
 import '../styles/home-carousel.css';
@@ -57,7 +56,7 @@ export function DesktopHome(){
    <div className="d-hero-art" aria-hidden="true"><img src={homePepperoni} alt="" width={1672} height={941} fetchPriority="high"/></div>
    <div className="d-hero-copy"><h1 id="d-home-title">Настоящая пицца<br/>рядом</h1><p>Свежие ингредиенты, быстрая доставка<br/>в Орехово</p><div className="d-hero-actions"><Link className="d-order-button" to="/menu">Заказать пиццу <ArrowRight size={25}/></Link><Link className="d-delivery" to="/delivery"><Truck size={30}/><span>Доставка в <strong>Орехово</strong></span></Link></div></div>
   </section>
-  <section aria-label="Акции и предложения" className="d-promo-grid">{promotions.slice(0,2).map(p=><PromotionBanner key={p.id} promotion={p}/>)}</section>
+  <DesktopPromoCarousel/>
   <section className="d-popular" aria-labelledby="d-popular-title"><div className="d-section-heading"><div className="d-popular-title"><h2 id="d-popular-title">Популярное</h2>{!isLoading&&!isError&&items.length>0&&<span className="d-popular-total">{items.length} товаров в меню</span>}</div><div className="d-popular-actions">
     {!isLoading&&!isError&&items.length>0&&<div className="d-popular-arrows" role="group" aria-label="Листать товары">
      <button type="button" className="d-icon d-popular-arrow" aria-label="Предыдущие товары" aria-controls="d-popular-track" disabled={!edges.previous} onClick={()=>scroll(-1)}><ChevronLeft size={25} aria-hidden="true"/></button>

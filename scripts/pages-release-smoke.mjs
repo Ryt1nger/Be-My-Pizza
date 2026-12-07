@@ -11,6 +11,20 @@ try{
   page.on('response',r=>{if(r.url().startsWith(app.href)&&r.status()>=400)faults.push(r.status()+' '+r.url());});
   await page.goto(app.href+'#/',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-desktop':'.bmp-mobile-dock').waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="wordmark.webp"]')).every(img=>img.complete&&img.naturalWidth>0));
+  assert.equal(await page.locator(width>=1024?'.d-header img[src*="logo.webp"]':'.bmp-header img[src*="logo.webp"]').count(),0);
+  if(width>=1024){
+    await page.locator('.d-promo-carousel').waitFor();
+    assert.equal(await page.locator('.d-promo-grid .d-promo').count(),2);
+    await page.getByRole('button',{name:'Следующая акция',exact:true}).click();
+    await page.locator('.d-promo-grid [data-promotion-id="code"]').waitFor();
+    await page.getByRole('button',{name:'Предыдущая акция',exact:true}).click();
+    await page.locator('.d-promo-grid [data-promotion-id="combo"]').waitFor();
+    await page.goto(app.href+'#/menu');
+    await page.locator('.d-category-card').first().waitFor();
+    const geometry=await page.locator('.d-category-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.d-category-card')).map(c=>{const r=c.getBoundingClientRect();return {width:r.width,y:r.y};}));
+    assert.ok(geometry[0].width>geometry[1].width*1.8&&Math.abs(geometry[1].y-geometry[2].y)<3,'desktop category layout');
+  }
   await page.goto(app.href+'#/promotions',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-promotions-page--desktop':'.bmp-promotions-page--mobile').waitFor();
   assert.equal(await page.locator('.bmp-offer-card').count(),3);

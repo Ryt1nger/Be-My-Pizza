@@ -115,3 +115,18 @@
 .bmp-desktop .d-product{grid-template-columns:minmax(0,43%) minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.bmp-desktop *, .bmp-desktop *::before,.bmp-desktop *::after{animation:none!important;transition:none!important}}
+
+/* Desktop-only promotion rail: two visible offers and all three reachable. */
+@media(min-width:1024px){
+ .bmp-desktop .d-promo-carousel{min-width:0;width:100%}
+ .bmp-desktop .d-promo-carousel .d-promo-grid{margin-top:12px;gap:clamp(14px,1.5vw,22px)}
+ .bmp-desktop .d-promo-carousel .d-promo{animation:d-promo-enter .32s ease-out both;min-width:0}
+ .bmp-desktop .d-promo-controls{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:8px;height:30px}
+ .bmp-desktop .d-promo-control,.bmp-desktop .d-promo-page-dot{display:grid;place-items:center;border:0;background:transparent;color:var(--d-primary);width:29px;height:29px;border-radius:50%;padding:0;cursor:pointer}
+ .bmp-desktop .d-promo-control:hover{background:var(--d-selected)}
+ .bmp-desktop .d-promo-page-dot span{width:7px;height:7px;border-radius:50%;background:#d9d4cd}
+ .bmp-desktop .d-promo-page-dot[aria-pressed=true] span{background:var(--d-primary);width:9px;height:9px}
+ .bmp-desktop .d-promo-pause{margin-left:4px}
+ @keyframes d-promo-enter{from{opacity:.55;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+}
+@media(prefers-reduced-motion:reduce){.bmp-desktop .d-promo-carousel .d-promo{animation:none}}

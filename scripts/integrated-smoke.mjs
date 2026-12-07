@@ -26,6 +26,15 @@ for(const [name,engine,sizes] of suites){
     assert.ok((await page.locator('main:visible').innerText()).trim().length>8,label+' empty main '+route);
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
+   await go('/');
+   assert.equal(await page.locator('.d-promo-grid .d-promo').count(),2,label+' two visible promotions');
+   await page.getByRole('button',{name:'Следующая акция',exact:true}).click();
+   await page.locator('.d-promo-grid [data-promotion-id="code"]').waitFor();
+   await page.getByRole('button',{name:'Предыдущая акция',exact:true}).click();
+   await page.locator('.d-promo-grid [data-promotion-id="combo"]').waitFor();
+   await go('/menu');await page.locator('.d-category-card').first().waitFor();
+   const categoryLayout=await page.locator('.d-category-card').evaluateAll(cards=>cards.map(card=>({w:card.getBoundingClientRect().width,y:card.getBoundingClientRect().y})));
+   assert.ok(categoryLayout[0].w>categoryLayout[1].w*1.8&&Math.abs(categoryLayout[1].y-categoryLayout[2].y)<3,label+' desktop category grid gap');
    await go('/checkout');await page.getByRole('heading',{name:'Корзина пуста'}).waitFor();
    await go('/orders/missing-order');await page.getByRole('heading',{name:'Заказ не найден'}).waitFor();
    await go('/dev/catalog');await page.getByRole('heading',{name:'Страница не найдена'}).waitFor();

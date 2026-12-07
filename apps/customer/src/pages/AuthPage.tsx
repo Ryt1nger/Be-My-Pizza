@@ -58,7 +58,7 @@ function UnavailableAuthPage() {
         <div className="bmp-auth-layout">
           <div className="bmp-auth-story">
         <Link to="/" className="bmp-auth-logo" aria-label="Be My Pizza — на главную">
-          <img src={import.meta.env.BASE_URL + 'media/brand/wordmark.webp'} alt="Be My Pizza"/>
+          <img src={import.meta.env.BASE_URL + 'media/brand/wordmark.webp?v=2'} alt="Be My Pizza"/>
         </Link>
         <div className="bmp-auth-intro">
           <h1>Добро<br/>пожаловать<br/>в Be My Pizza!</h1>
