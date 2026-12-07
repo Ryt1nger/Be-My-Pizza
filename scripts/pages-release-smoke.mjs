@@ -15,6 +15,10 @@ try{
   assert.equal(await page.locator(width>=1024?'.d-header img[src*="logo.webp"]':'.bmp-header img[src*="logo.webp"]').count(),0);
   if(width>=1024){
     await page.locator('.d-promo-carousel').waitFor();
+   await page.locator('.bmp-pizza-card .bmp-pizza-composition').first().waitFor({state:'visible'});
+   const info=await page.locator('.bmp-pizza-card').first().evaluate(card=>{const c=card.querySelector('.bmp-product-glass'),d=c.querySelector('.bmp-pizza-composition'),n=c.querySelector('.bmp-body-strong'),b=c.lastElementChild;return {text:d.textContent.trim(),top:n.getBoundingClientRect().top-card.getBoundingClientRect().top,description:d.getBoundingClientRect().height,actionTop:b.getBoundingClientRect().top,descriptionBottom:d.getBoundingClientRect().bottom,height:card.getBoundingClientRect().height};});
+   assert.ok(info.text.length>4&&info.description>0&&info.top<info.height*.32&&info.actionTop>=info.descriptionBottom-1,'desktop card composition and vertical layout');
+    assert.equal(await page.locator('.d-home-rail-v7>.bmp-pizza-card').count(),4,'homepage shows selected popular pizzas, not the full catalog');
     assert.equal(await page.locator('.d-promo-grid .d-promo').count(),2);
     assert.equal(await page.locator('.d-promo-controls button').count(),5,'only arrows and three dots');
     await page.getByRole('button',{name:'Следующая акция',exact:true}).click();

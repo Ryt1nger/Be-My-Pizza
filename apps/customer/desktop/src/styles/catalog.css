@@ -77,13 +77,17 @@
  .bmp-desktop .d-catalog-existing :is(.bmp-pizza-card .bmp-pizza-photo,.bmp-menu-small-card>button:first-child img),.bmp-desktop .d-catalog-search-grid .d-product-art img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;object-fit:cover;object-position:50% 50%;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent 0%,#000 14%);transform:none}
  .bmp-desktop .d-catalog-existing .bmp-pizza-card .bmp-pizza-photo{object-fit:cover;object-position:28% center;width:125%!important;max-width:none;transform:none}
  .bmp-desktop .d-catalog-existing .bmp-menu-small-card>button:first-child img{object-fit:contain;object-position:center}
- .bmp-desktop .d-catalog-existing .bmp-product-glass,.bmp-desktop .d-catalog-search-grid .d-product-copy{grid-column:1;grid-row:1;position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-height:0;min-width:0;margin:0;padding:clamp(18px,1.65vw,28px) clamp(12px,1.45vw,24px);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;border-radius:0}
+ .bmp-desktop .d-catalog-existing .bmp-product-glass,.bmp-desktop .d-catalog-search-grid .d-product-copy{grid-column:1;grid-row:1;position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:0;min-width:0;margin:0;padding:clamp(18px,1.65vw,28px) clamp(12px,1.45vw,24px);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;border-radius:0}
  .bmp-desktop .d-catalog-existing .bmp-product-glass::before,.bmp-desktop .d-catalog-existing .bmp-product-glass::after{content:none}
  .bmp-desktop .d-catalog-existing .bmp-product-glass .bmp-body-strong,.bmp-desktop .d-catalog-search-grid .d-product-name{font-family:var(--d-display);font-size:clamp(19px,1.85vw,31px);font-weight:800;line-height:1.04;letter-spacing:-.035em;text-align:left;overflow-wrap:normal;hyphens:auto;display:block;-webkit-line-clamp:unset;max-width:100%}
- .bmp-desktop .d-catalog-existing .bmp-pizza-composition{display:none}
+ .bmp-desktop .d-catalog-existing .bmp-pizza-composition{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;
+  overflow:hidden;margin:9px 0 0;min-height:0;
+  font-size:clamp(12px,1vw,16px);line-height:1.35;color:#657168;font-weight:400;
+ }
  .bmp-desktop .d-catalog-existing .bmp-pizza-card-size,.bmp-desktop .d-catalog-search-grid .d-product-facts{margin:12px 0 0;font-size:clamp(14px,1.15vw,19px);color:#52605b;line-height:1.25}
  .bmp-desktop .d-catalog-existing .bmp-menu-small-description{font-size:clamp(12px,.9vw,15px);line-height:1.3}
- .bmp-desktop .d-catalog-existing .bmp-product-glass>div:last-child,.bmp-desktop .d-catalog-search-grid .d-product-bottom{margin-top:clamp(14px,1.55vw,26px);padding-top:0;align-items:center;gap:6px}
+ .bmp-desktop .d-catalog-existing .bmp-product-glass>div:last-child,.bmp-desktop .d-catalog-search-grid .d-product-bottom{margin-top:auto;padding-top:clamp(10px,1vw,17px);align-items:center;gap:6px}
  .bmp-desktop .d-catalog-existing .bmp-price,.bmp-desktop .d-catalog-search-grid .d-product-bottom strong{font:800 clamp(21px,1.85vw,31px)/1.08 var(--d-display);white-space:nowrap;letter-spacing:-.035em}
  .bmp-desktop .d-catalog-existing .bmp-product-glass>div:last-child>button,.bmp-desktop .d-catalog-search-grid .d-plus{width:clamp(40px,3.05vw,52px);height:clamp(40px,3.05vw,52px);background:#166a32;border-radius:50%;box-shadow:none;flex:none}
  .bmp-desktop .d-catalog-existing .bmp-card-favorite,.bmp-desktop .d-catalog-search-grid .d-favorite{position:absolute;z-index:5;right:12px;top:10px;width:48px;height:48px;background:#fffdf9;border-radius:50%;box-shadow:0 2px 6px #392a1812}
@@ -116,4 +120,14 @@
  .bmp-desktop .d-category-grid>.d-category-card[href$='/pizza'] .d-category-copy h2{font-size:clamp(40px,3.8vw,64px)}
  .bmp-desktop .d-category-grid>.d-category-card[href$='/pizza'] .d-category-art{inset:0 6% 0 49%;mask-image:none}
  .bmp-desktop .d-category-grid>.d-category-card[href$='/pizza'] .d-category-art img{object-fit:contain;object-position:center;transform:scale(1.02)}
+}
+
+/* Desktop product information: same hierarchy on home, menu and favorites.
+   Keep the real ingredients visible and the CTA anchored to the bottom. */
+@media(min-width:1024px){
+ .bmp-desktop .d-catalog-existing .bmp-product-glass,.bmp-desktop .d-catalog-search-grid .d-product-copy{padding:clamp(16px,1.45vw,24px) clamp(12px,1.45vw,24px)}
+ .bmp-desktop .d-catalog-existing .bmp-product-glass .bmp-body-strong,.bmp-desktop .d-catalog-search-grid .d-product-name{font-size:clamp(18px,1.55vw,26px);line-height:1.12;flex-shrink:0}
+ .bmp-desktop .d-catalog-existing .bmp-pizza-card-size,.bmp-desktop .d-catalog-search-grid .d-product-facts{margin:8px 0 0;font-size:clamp(13px,1vw,16px)}
+ .bmp-desktop .d-catalog-search-grid .d-product-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:0;margin:9px 0 0;font-size:clamp(12px,1vw,16px);line-height:1.35;color:#657168}
+ .bmp-desktop .d-catalog-existing :is(.bmp-pizza-card,.bmp-menu-small-card),.bmp-desktop .d-catalog-search-grid .d-product{min-height:clamp(224px,16vw,270px)}
 }

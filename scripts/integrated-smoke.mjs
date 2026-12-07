@@ -27,6 +27,9 @@ for(const [name,engine,sizes] of suites){
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
    await go('/');
+   await page.locator('.bmp-pizza-card .bmp-pizza-composition').first().waitFor({state:'visible'});
+   const info=await page.locator('.bmp-pizza-card').first().evaluate(card=>{const c=card.querySelector('.bmp-product-glass'),d=c.querySelector('.bmp-pizza-composition'),n=c.querySelector('.bmp-body-strong'),b=c.lastElementChild;return {text:d.textContent.trim(),top:n.getBoundingClientRect().top-card.getBoundingClientRect().top,description:d.getBoundingClientRect().height,actionTop:b.getBoundingClientRect().top,descriptionBottom:d.getBoundingClientRect().bottom,height:card.getBoundingClientRect().height};});
+   assert.ok(info.text.length>4&&info.description>0&&info.top<info.height*.32&&info.actionTop>=info.descriptionBottom-1,'desktop card composition and vertical layout');
    assert.equal(await page.locator('.d-promo-grid .d-promo').count(),2,label+' two visible promotions');
    await page.getByRole('button',{name:'Следующая акция',exact:true}).click();
    await page.locator('.d-promo-grid [data-promotion-id="code"]').waitFor();
@@ -35,6 +38,8 @@ for(const [name,engine,sizes] of suites){
    await go('/menu');await page.locator('.d-category-card').first().waitFor();
    const categoryLayout=await page.locator('.d-category-card').evaluateAll(cards=>cards.map(card=>({w:card.getBoundingClientRect().width,y:card.getBoundingClientRect().y})));
    assert.ok(categoryLayout[0].w>categoryLayout[1].w*1.8&&Math.abs(categoryLayout[1].y-categoryLayout[2].y)<3,label+' desktop category grid gap');
+   await go('/menu/pizza');
+   await page.locator('.bmp-pizza-card .bmp-pizza-composition').first().waitFor({state:'visible'});
    await go('/checkout');await page.getByRole('heading',{name:'Корзина пуста'}).waitFor();
    await go('/orders/missing-order');await page.getByRole('heading',{name:'Заказ не найден'}).waitFor();
    await go('/dev/catalog');await page.getByRole('heading',{name:'Страница не найдена'}).waitFor();

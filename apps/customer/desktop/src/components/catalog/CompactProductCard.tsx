@@ -14,6 +14,7 @@ export function CompactProductCard({product}:{product:Product}){
   <div className="d-product-copy">
    <button type="button" className="d-favorite d-icon" aria-pressed={saved} aria-label={(saved?'Убрать из избранного: ':'В избранное: ')+product.name} onClick={()=>toggle(product.id)}><Heart size={22} fill={saved?'currentColor':'none'}/></button>
    <button type="button" className="d-product-name" onClick={()=>open(product.id)}>{product.name}</button>
+   {product.description&&<p className="d-product-description" title={product.description}>{product.description}</p>}
    {facts&&<p className="d-product-facts">{facts}</p>}
    <div className="d-product-bottom"><strong>{product.priceRub===null?'Цена уточняется':`${product.priceRub} ₽`}</strong><button type="button" className="d-plus" aria-label={'Выбрать '+product.name} onClick={()=>open(product.id)}><Plus size={24}/></button></div>
   </div>
