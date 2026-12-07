@@ -18,19 +18,19 @@ function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
         :'linear-gradient(90deg,rgba(1,71,30,.85),rgba(1,71,30,.18) 68%)')+
       ',url("'+base+promo.image+'")'
   };
-  const mobileArt={combo:'combo-art.webp',pickup:'pickup-art.webp',code:'code-art.webp'}[promo.id];
-  const title=mobile&&promo.id==='pickup'?'Скидка 10% на самовывоз':promo.title.join(' ');
-  const description=mobile&&promo.id==='pickup'?'Выберите самовывоз при оформлении':promo.description;
+  const label=mobile&&promo.id==='pickup'?'−10% на самовывоз':promo.label;
+  const title=promo.title.join(' ');
+  const description=mobile&&promo.id==='pickup'?'Скидка 10% при самовывозе':promo.description;
   const actionText=promo.id==='combo'?'Собрать набор':promo.id==='pickup'
-    ?'Выбрать пиццу':mobile?'Активировать':'Активировать PIZZA40';
+    ?'Выбрать пиццу':'Активировать PIZZA40';
   function applyPromo(){
     setPromoCode('PIZZA40');
     navigate(hasCart?'/cart':'/menu/pizza');
   }
   return <article className={'bmp-offer-card bmp-offer-card--'+promo.theme}>
-    {mobile?<div className="bmp-offer-photo bmp-offer-photo--mobile" aria-hidden="true"><img src={base+'media/promotions/'+mobileArt} alt="" decoding="async"/></div>:<div className="bmp-offer-photo" style={background} aria-hidden="true"/>}
+    <div className="bmp-offer-photo" style={background} aria-hidden="true"/>
     <div className="bmp-offer-info">
-      {(!mobile||promo.id==='combo')&&<span className="bmp-offer-badge">{promo.label}</span>}
+      <span className="bmp-offer-badge">{label}</span>
       <h2>{title}</h2>
       <p className="bmp-offer-description">{description}</p>
       {promo.id==='code'

@@ -59,3 +59,12 @@
  .bmp-desktop .d-promotions-existing .bmp-offer-card--code .bmp-offer-photo{background-image:linear-gradient(90deg,#302451 0%,#302451cc 38%,transparent 85%),url('../assets/promotions/pizza40-pizza-alpha.webp') !important;}
  .bmp-desktop .d-promotions-existing :is(.bmp-offer-card--pickup,.bmp-offer-card--code) .bmp-offer-photo{background-size:100% 100%,auto 100%;background-position:center,right center;background-repeat:no-repeat;}
 }
+
+/* Desktop: compact content-driven grid, both smaller offers share a row. */
+@media(min-width:1024px){
+ .bmp-desktop .d-promotions-existing .bmp-offer-card .bmp-offer-info{min-height:0;padding:clamp(20px,2.1vw,36px);justify-content:flex-start}
+ .bmp-desktop .d-promotions-existing .bmp-offer-card--combo .bmp-offer-info{min-height:0;padding:clamp(28px,3vw,48px);width:56%}
+ .bmp-desktop .d-promotions-existing .bmp-offer-info .bmp-offer-action{margin-top:0}
+ .bmp-desktop .d-promotions-existing .bmp-offer-card--combo .bmp-offer-photo{inset:2% 0 2% 51%;background-size:contain;background-position:right center}
+ .bmp-desktop .d-promotions-existing :is(.bmp-offer-card--pickup,.bmp-offer-card--code) .bmp-offer-photo{background-size:100% 100%,auto 118%;background-position:center,right center}
+}

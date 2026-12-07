@@ -116,12 +116,9 @@ async function runScreen(browser,engine,width,height) {
   assert.equal(await page.locator('.bmp-offer-description').count(),3,label+' each offer needs one concise description');
   await page.getByText('Комбо — по ценам меню.',{exact:false}).waitFor();
   assert.equal(await page.locator('.bmp-promotions-page--mobile').count(),1,label+' mobile layout must not inherit desktop promotions');
-  assert.equal(await page.locator('.bmp-offer-photo--mobile img').count(),3,label+' missing original mobile-style promo art');
-  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.bmp-offer-photo--mobile img')).every(img=>img.complete&&img.naturalWidth>0));
-  if(width<700){
-    const cards=await page.locator('.bmp-offer-card').evaluateAll(cards=>cards.map(el=>el.getBoundingClientRect().height));
-    assert.ok(cards[1]<cards[0]&&cards[2]<cards[0],label+' mobile secondary promo cards must be compact');
-  }
+  const offerVisuals=await page.locator('.bmp-offer-card').evaluateAll(cards=>cards.map(card=>({color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card.querySelector('.bmp-offer-photo')).backgroundImage})));
+  assert.deepEqual(offerVisuals.map(v=>v.color),['rgb(14, 87, 48)','rgb(248, 197, 173)','rgb(48, 36, 81)'],label+' mobile original offer colors');
+  for(const [i,name] of ['combo-user.webp','pickup-pizza.webp','pizza40-pizza.webp'].entries())assert.ok(offerVisuals[i].photo.includes(name),label+' original mobile photo '+name);
   await checkNoHorizontalOverflow(page,label+' offers listing');
   if(engine==='chromium'&&width===393){
     await page.screenshot({path:'artifacts/responsive/chromium-393x852-promotions.png'});

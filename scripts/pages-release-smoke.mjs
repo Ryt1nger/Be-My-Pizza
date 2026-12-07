@@ -14,8 +14,11 @@ try{
   await page.goto(app.href+'#/promotions',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-promotions-page--desktop':'.bmp-promotions-page--mobile').waitFor();
   assert.equal(await page.locator('.bmp-offer-card').count(),3);
-  assert.equal(await page.locator('.bmp-offer-photo--mobile img').count(),width<1024?3:0);
-  if(width<1024)await page.waitForFunction(()=>Array.from(document.querySelectorAll('.bmp-offer-photo--mobile img')).every(img=>img.complete&&img.naturalWidth>0));
+  if(width<1024){
+    const cards=await page.locator('.bmp-offer-card').evaluateAll(cards=>cards.map(card=>({color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card.querySelector('.bmp-offer-photo')).backgroundImage})));
+    assert.deepEqual(cards.map(c=>c.color),['rgb(14, 87, 48)','rgb(248, 197, 173)','rgb(48, 36, 81)']);
+    for(const [i,name] of ['combo-user.webp','pickup-pizza.webp','pizza40-pizza.webp'].entries())assert.ok(cards[i].photo.includes(name));
+  }
   await page.goto(app.href+'#/cart',{waitUntil:'domcontentloaded'});
   const empty=page.locator('.bmp-cart-empty a');await empty.waitFor();
   assert.ok(await empty.evaluate(el=>getComputedStyle(el).color===getComputedStyle(el.querySelector('svg')).color),'empty cart CTA arrow must match text');
