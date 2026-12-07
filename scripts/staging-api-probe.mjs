@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const config=Object.fromEntries((await readFile('apps/customer/.env.staging','utf8')).split(/\r?\n/).filter(s=>s.includes('=')&&!s.startsWith('#')).map(s=>[s.slice(0,s.indexOf('=')),s.slice(s.indexOf('=')+1)]));
+const url=config.VITE_SUPABASE_URL,key=config.VITE_SUPABASE_PUBLISHABLE_KEY;
+assert.equal(url,'https://tdupozootoatlljegkud.supabase.co');
+assert.ok(key.startsWith('sb_publishable_'));
+const headers={apikey:key};
+const settings=await fetch(url+'/auth/v1/settings',{headers,signal:AbortSignal.timeout(20000)});
+assert.ok(settings.ok,'Supabase Auth settings endpoint failed: '+settings.status);
+const auth=await settings.json();assert.equal(auth.external?.email,true,'Email provider disabled');
+const profiles=await fetch(url+'/rest/v1/customer_profiles?select=user_id&limit=1',{headers,signal:AbortSignal.timeout(20000)});
+assert.ok([401,403].includes(profiles.status),'Anonymous profile access should be denied: '+profiles.status);
+console.log('PASS real staging Auth settings and anonymous profile access denial. No accounts created.');

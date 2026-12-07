@@ -11,6 +11,8 @@
     "build": "npm run build --workspace @be-my-pizza/customer",
     "typecheck": "npm run typecheck --workspace @be-my-pizza/customer",
     "test:catalog": "node scripts/validate-catalog.mjs",
-    "cap:sync": "npm run cap:sync --workspace @be-my-pizza/customer"
+    "cap:sync": "npm run cap:sync --workspace @be-my-pizza/customer",
+    "dev:staging": "npm run dev:staging --workspace @be-my-pizza/customer",
+    "build:staging": "npm run build:staging --workspace @be-my-pizza/customer"
   }
 }

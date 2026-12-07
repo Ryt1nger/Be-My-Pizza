@@ -12,3 +12,7 @@ Production prerequisites:
 
 ## Staging
 A dedicated Be My Pizza Staging project exists in eu-central-1 (ref tdupozootoatlljegkud). The profile schema has been applied. Do not send real customer personal data there. Public release needs a compliant account environment, verified SMTP, legal documents and a configured redirect allowlist.
+
+Local staging: `npm install` and `npm run dev:staging` from repository root. Open http://localhost:5173/auth (if the port is occupied, use the displayed port). This connects the real staging service using its publishable key. Use only a controlled testing mailbox and synthetic names/addresses. Do not publish this build. The staging project is blocked by the application in normal production builds. Set Supabase Auth Site URL and Redirect URLs to the actual local staging URL (e.g. http://localhost:5173/?account=1) and configure test email delivery in the dashboard. Default Supabase mail delivery may be restricted to organization members. The MCP integration does not expose Auth SMTP/redirect settings. CI creates a separate account-staging-review artifact; no live deployment.
+
+Database verification: RLS enabled, anon SELECT denied, authenticated role has SELECT/UPDATE subject to policies. A rollback-only SQL transaction on the staging database inserted two synthetic users/profiles and verified own reads/updates, cross-user denial, and cross-user insert rejection; after rollback both tables contained zero rows. This tests Postgres policies, not email confirmation or real HTTP login.

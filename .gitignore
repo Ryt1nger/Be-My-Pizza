@@ -9,3 +9,6 @@ node_modules/
 coverage/
 apps/customer/android/
 apps/customer/ios/
+
+# Dedicated staging public configuration; no secret credentials.
+!apps/customer/.env.staging

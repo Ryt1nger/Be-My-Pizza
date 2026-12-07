@@ -42,3 +42,19 @@ jobs:
           name: customer-visual-review
           path: apps/customer/dist/
           retention-days: 7
+      - name: Build connected account staging review (never publish)
+        if: github.event_name == 'pull_request'
+        env:
+          VITE_DEMO_PAGES: 'true'
+          VITE_PUBLIC_BASE: /
+        run: npm run build:staging
+      - name: Check staging API connection without creating accounts
+        if: github.event_name == 'pull_request'
+        run: node scripts/staging-api-probe.mjs
+      - name: Keep connected account staging build
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-staging-review
+          path: apps/customer/dist/
+          retention-days: 7
