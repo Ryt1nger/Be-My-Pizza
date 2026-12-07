@@ -101,6 +101,15 @@ async function runScreen(browser,engine,width,height) {
       await page.screenshot({path:'artifacts/responsive/chromium-393x852-popular-carousel.png'});
     }
   }
+  await page.locator('[data-home-extra] .hx-occasion').first().waitFor();
+  assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
+  assert.equal(await page.locator('[data-home-extra] .hx-addon-card').count(),4);
+  await page.locator('[data-occasion="duo"]').click();
+  assert.equal(await page.locator('.hx-bundle-line').count(),2);
+  await page.getByRole('button',{name:'Закрыть подборку'}).click();
+  await page.locator('#hx-bundle-panel').waitFor({state:'detached'});
+  if(engine==='chromium'&&width===393)await page.screenshot({path:'artifacts/responsive/chromium-393-home-extra.png',fullPage:true});
+  await page.evaluate(()=>window.scrollTo(0,0));
   const homeOfferVisuals=await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
   await checkNoHorizontalOverflow(page,label+' home');
   await page.getByRole('button',{name:'Открыть меню'}).click().catch(()=>null);

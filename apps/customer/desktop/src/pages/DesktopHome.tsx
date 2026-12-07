@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { catalogGateway } from '@/api';
 import type { Product } from '@/domain/catalog';
+import { HomeExtraSections } from '@/shared/ui/HomeExtraSections';
 import { PizzaProductCard } from '@/shared/ui/PizzaProductCard';
 import { CompactProductCard } from '../components/catalog/CompactProductCard';
 import { DesktopPromoCarousel } from '../components/ui/DesktopPromoCarousel';
@@ -66,5 +67,6 @@ export function DesktopHome(){
    </div></div>
    {isLoading?<p role="status">Загружаем товары…</p>:isError?<p role="alert">Не удалось загрузить товары.</p>:items.length===0?<p>Товары пока недоступны.</p>:<div className="d-catalog-existing d-home-catalog"><div id="d-popular-track" ref={trackRef} role="region" aria-label="Товары из меню" className="bmp-menu-products-grid d-catalog-search-grid d-home-rail-v7">{items.map(p=>p.category==='Пиццы'?<PizzaProductCard key={p.id} product={p} display={{sizeLabel:p.weightGrams?'30 см · '+p.weightGrams+' г':'Размер уточняется'}}/>:<CompactProductCard key={p.id} product={p}/>)}</div></div>}
   </section>
+  <HomeExtraSections products={products}/>
  </div>;
 }

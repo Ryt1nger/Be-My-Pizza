@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { catalogGateway } from '@/api';
 import type { Product } from '@/domain/catalog';
+import { HomeExtraSections } from '@/shared/ui/HomeExtraSections';
 import { PizzaProductCard } from '@/shared/ui/PizzaProductCard';
 import { PromoCarousel } from '@/shared/ui/PromoCarousel';
 
@@ -55,5 +56,6 @@ export function HomePage(){
         display={{sizeLabel:p.weightGrams?'30 см · '+p.weightGrams+' г':undefined}}/>)}
     </div>}
   </section>
+  <HomeExtraSections products={products}/>
  </div>;
 }

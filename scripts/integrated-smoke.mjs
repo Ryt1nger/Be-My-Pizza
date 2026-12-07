@@ -27,6 +27,13 @@ for(const [name,engine,sizes] of suites){
     if(name==='chromium'&&[1024,1440,1920].includes(width))await page.screenshot({path:'artifacts/responsive/desktop-'+width+'-'+(route.replaceAll('/','-')||'home')+'.png',fullPage:true,animations:'disabled'});
    }
    await go('/');
+   await page.locator('[data-home-extra] .hx-occasion').first().waitFor();
+   assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
+   await page.locator('[data-occasion="party"]').click();
+   assert.equal(await page.locator('.hx-bundle-line').count(),4);
+   await page.getByRole('button',{name:'Закрыть подборку'}).click();
+   await page.locator('#hx-bundle-panel').waitFor({state:'detached'});
+   await overflow('/ home extensions');
    await page.locator('.bmp-pizza-card .bmp-pizza-composition').first().waitFor({state:'visible'});
    const info=await page.locator('.bmp-pizza-card').first().evaluate(card=>{const c=card.querySelector('.bmp-product-glass'),d=c.querySelector('.bmp-pizza-composition'),n=c.querySelector('.bmp-body-strong'),b=c.lastElementChild;return {text:d.textContent.trim(),top:n.getBoundingClientRect().top-card.getBoundingClientRect().top,description:d.getBoundingClientRect().height,actionTop:b.getBoundingClientRect().top,descriptionBottom:d.getBoundingClientRect().bottom,height:card.getBoundingClientRect().height};});
    assert.ok(info.text.length>4&&info.description>0&&info.top<info.height*.32&&info.actionTop>=info.descriptionBottom-1,'desktop card composition and vertical layout');

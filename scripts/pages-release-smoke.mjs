@@ -12,6 +12,26 @@ try{
   await page.goto(app.href+'#/',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-desktop':'.bmp-mobile-dock').waitFor();
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="wordmark.webp"]')).every(img=>img.complete&&img.naturalWidth>0));
+  await page.locator('[data-home-extra] .hx-occasion').first().waitFor();
+  assert.equal(await page.locator('[data-home-extra] .hx-occasion').count(),3);
+  assert.equal(await page.locator('[data-home-extra] .hx-addon-card').count(),4);
+  await page.locator('[data-occasion="solo"]').click();
+  await page.locator('#hx-bundle-panel').waitFor();
+  assert.equal(await page.locator('.hx-bundle-line').count(),2);
+  assert.ok((await page.locator('.hx-bundle-bottom').innerText()).includes('680'));
+  await page.locator('.hx-bundle-bottom .hx-primary').click();
+  await page.locator('.bmp-cart-item').first().waitFor();
+  const bundleLines=await page.evaluate(()=>JSON.parse(localStorage.getItem('bmp-cart-v1')).state.lines);
+  assert.deepEqual(bundleLines.map(l=>[l.productId,l.variantId??null,l.quantity]),[['margherita','30',1],['berry-mors',null,1]]);
+  await page.evaluate(()=>localStorage.removeItem('bmp-cart-v1'));
+  await page.goto(app.href+'#/');
+  await page.reload();
+  await page.locator('[data-home-extra] .hx-feature-button').waitFor();
+  await page.locator('[data-home-extra] .hx-feature-button').click();
+  await page.locator('.bmp-product-sheet').getByRole('heading',{name:'Груша с горгонзолой'}).waitFor();
+  await page.getByRole('button',{name:'Закрыть карточку товара'}).click();
+  await page.locator('.bmp-product-sheet').waitFor({state:'detached'});
+  await page.evaluate(()=>window.scrollTo(0,0));
   assert.equal(await page.locator(width>=1024?'.d-header img[src*="logo.webp"]':'.bmp-header img[src*="logo.webp"]').count(),0);
   if(width>=1024){
     await page.locator('.d-promo-carousel').waitFor();
