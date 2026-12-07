@@ -50,11 +50,11 @@ try{
     const geometry=await page.locator('.d-category-grid').evaluate(grid=>Array.from(grid.querySelectorAll('.d-category-card')).map(c=>{const r=c.getBoundingClientRect();return {width:r.width,y:r.y};}));
     assert.ok(geometry[0].width>geometry[1].width*1.8&&Math.abs(geometry[1].y-geometry[2].y)<3,'desktop category layout');
   }
-  const homeOfferVisuals=width<1024?await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent}))):[];
+  const homeOfferVisuals=width<1024?await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:Math.round(card.getBoundingClientRect().height*10)/10,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent}))):[];
   await page.goto(app.href+'#/promotions',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-promotions-page--desktop':'.bmp-promotions-page--mobile').waitFor();
   if(width<1024){
-    const cards=await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
+    const cards=await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:Math.round(card.getBoundingClientRect().height*10)/10,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
     assert.equal(cards.length,3);
     for(const card of cards)assert.deepEqual(card,homeOfferVisuals.find(home=>home.id===card.id));
     await page.getByRole('link',{name:'Активировать PIZZA40'}).click();

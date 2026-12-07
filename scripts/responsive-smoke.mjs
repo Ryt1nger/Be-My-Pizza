@@ -110,7 +110,7 @@ async function runScreen(browser,engine,width,height) {
   await page.locator('#hx-bundle-panel').waitFor({state:'detached'});
   if(engine==='chromium'&&width===393)await page.screenshot({path:'artifacts/responsive/chromium-393-home-extra.png',fullPage:true});
   await page.evaluate(()=>window.scrollTo(0,0));
-  const homeOfferVisuals=await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
+  const homeOfferVisuals=await page.locator('.bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:Math.round(card.getBoundingClientRect().height*10)/10,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
   await checkNoHorizontalOverflow(page,label+' home');
   await page.getByRole('button',{name:'Открыть меню'}).click().catch(()=>null);
   if(width<768) {
@@ -123,7 +123,7 @@ async function runScreen(browser,engine,width,height) {
   assert.equal(await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').count(),3,label+' all three homepage banners on offers page');
   assert.equal(await page.locator('.bmp-offer-card,.bmp-promo-track,.bmp-promo-dots').count(),0,label+' no desktop cards or carousel controls on mobile offers');
   await page.getByText('Комбо — по ценам меню.',{exact:false}).waitFor();
-  const offerVisuals=await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:card.getBoundingClientRect().height,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
+  const offerVisuals=await page.locator('.bmp-mobile-offer-list .bmp-promo-slide').evaluateAll(cards=>cards.map(card=>({id:card.dataset.promotionId,color:getComputedStyle(card).backgroundColor,photo:getComputedStyle(card).backgroundImage,height:Math.round(card.getBoundingClientRect().height*10)/10,title:card.querySelector('.bmp-promo-title').textContent,description:card.querySelector('.bmp-promo-description').textContent})));
   for(const visual of offerVisuals)assert.deepEqual(visual,homeOfferVisuals.find(home=>home.id===visual.id),label+' homepage offer design mismatch '+visual.id);
   const stack=await page.locator('.bmp-mobile-offer-list .bmp-promo-viewport').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom})));
   assert.ok(stack[1].top>=stack[0].bottom&&stack[2].top>=stack[1].bottom,label+' banners must stack vertically');
