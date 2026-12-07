@@ -11,6 +11,11 @@ try{
   page.on('response',r=>{if(r.url().startsWith(app.href)&&r.status()>=400)faults.push(r.status()+' '+r.url());});
   await page.goto(app.href+'#/',{waitUntil:'domcontentloaded'});
   await page.locator(width>=1024?'.bmp-desktop':'.bmp-mobile-dock').waitFor();
+  await page.goto(app.href+'#/promotions',{waitUntil:'domcontentloaded'});
+  await page.locator(width>=1024?'.bmp-promotions-page--desktop':'.bmp-promotions-page--mobile').waitFor();
+  assert.equal(await page.locator('.bmp-offer-card').count(),3);
+  assert.equal(await page.locator('.bmp-offer-photo--mobile img').count(),width<1024?3:0);
+  if(width<1024)await page.waitForFunction(()=>Array.from(document.querySelectorAll('.bmp-offer-photo--mobile img')).every(img=>img.complete&&img.naturalWidth>0));
   await page.goto(app.href+'#/cart',{waitUntil:'domcontentloaded'});
   const empty=page.locator('.bmp-cart-empty a');await empty.waitFor();
   assert.ok(await empty.evaluate(el=>getComputedStyle(el).color===getComputedStyle(el.querySelector('svg')).color),'empty cart CTA arrow must match text');

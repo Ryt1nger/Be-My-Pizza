@@ -66,9 +66,34 @@
  .bmp-offer-info h2{font-size:30px}
 }
 
-/* Mobile banners keep their original portrait composition. Compact copy stays
-   in the left safe area and the food remains legible to the right. */
-@media(max-width:699px){
- .bmp-offer-card,.bmp-offer-info{min-height:232px}
- .bmp-offer-info{max-width:76%}
+
+/* Mobile has its own art direction, independent of desktop. The reference
+   uses a green lead offer and two low, light cards with food on the right. */
+.bmp-promotions-page--mobile .bmp-offers-grid{gap:12px;margin-top:18px}
+.bmp-promotions-page--mobile .bmp-offer-card{border-radius:22px;box-shadow:0 3px 12px rgba(34,40,28,.07)}
+.bmp-promotions-page--mobile .bmp-offer-card--combo{background:linear-gradient(145deg,#215d2b,#063a20 68%);color:white;min-height:204px}
+.bmp-promotions-page--mobile .bmp-offer-card:not(.bmp-offer-card--combo){background:#fbf5ed;color:#092f23;min-height:138px;border:1px solid #fff9}
+.bmp-promotions-page--mobile .bmp-offer-photo--mobile{inset:0;display:block;background:none;pointer-events:none}
+.bmp-promotions-page--mobile .bmp-offer-photo--mobile img{position:absolute;inset:auto 0 0 auto;display:block;height:100%;width:57%;max-width:none;object-fit:contain;object-position:right bottom}
+.bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-photo--mobile img{width:63%;height:100%;object-fit:contain;object-position:right center;right:-5%;filter:drop-shadow(0 5px 7px #06261944)}
+.bmp-promotions-page--mobile .bmp-offer-photo--mobile::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fbf5ed 0%,#fbf5ed 40%,#fbf5ed00 64%);pointer-events:none}
+.bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-photo--mobile::after{background:linear-gradient(90deg,#104825 0%,#104825 31%,#10482500 68%)}
+.bmp-promotions-page--mobile .bmp-offer-info{width:60%;max-width:none;min-height:138px;padding:13px 10px 13px 17px}
+.bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-info{width:62%;min-height:204px;padding:16px 10px 16px 17px}
+.bmp-promotions-page--mobile .bmp-offer-badge{background:#fff2d6;color:#10532a;font-weight:750;font-size:11px}
+.bmp-promotions-page--mobile .bmp-offer-info h2{margin:0;font-size:clamp(20px,5.7vw,25px);line-height:1.06;font-weight:850;letter-spacing:-.043em;overflow-wrap:normal}
+.bmp-promotions-page--mobile .bmp-offer-card--combo h2{margin-top:10px;font-size:clamp(25px,7vw,32px)}
+.bmp-promotions-page--mobile .bmp-offer-description{margin:6px 0 9px;font-size:clamp(11px,3.2vw,14px);line-height:1.25;font-weight:500;max-width:22ch}
+.bmp-promotions-page--mobile .bmp-offer-action{min-height:36px;font-size:12px;padding:7px 12px;gap:6px;max-width:100%;flex-shrink:0;background:#e4efcf;color:#10532a}
+.bmp-promotions-page--mobile .bmp-offer-action>svg{color:inherit;flex:none;width:16px;height:16px}
+.bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-action{background:#fffdf9;min-height:39px}
+@media(max-width:359px){
+ .bmp-promotions-page--mobile .bmp-offer-info{width:65%;padding:12px 8px 12px 14px}
+ .bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-info{width:67%;padding:14px 8px 14px 14px}
+ .bmp-promotions-page--mobile .bmp-offer-info h2{font-size:20px}
+ .bmp-promotions-page--mobile .bmp-offer-card--combo h2{font-size:25px}
+}
+@media(min-width:700px){
+ .bmp-promotions-page--mobile .bmp-offer-info{min-height:160px;padding:18px 12px 18px 20px}
+ .bmp-promotions-page--mobile .bmp-offer-card--combo .bmp-offer-info{min-height:235px;padding:24px}
 }

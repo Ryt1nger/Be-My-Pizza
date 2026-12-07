@@ -4,7 +4,7 @@ import { promotions, type Promotion } from '@/features/promotions/promotionsData
 import { useCartStore } from '@/features/cart/cartStore';
 import './promotions-page.css';
 
-function PromotionCard({promo}:{promo:Promotion}){
+function PromotionCard({promo,mobile}:{promo:Promotion;mobile:boolean}){
   const navigate=useNavigate();
   const setPromoCode=useCartStore(state=>state.setPromoCode);
   const hasCart=useCartStore(state=>state.lines.length>0);
@@ -18,18 +18,21 @@ function PromotionCard({promo}:{promo:Promotion}){
         :'linear-gradient(90deg,rgba(1,71,30,.85),rgba(1,71,30,.18) 68%)')+
       ',url("'+base+promo.image+'")'
   };
+  const mobileArt={combo:'combo-art.webp',pickup:'pickup-art.webp',code:'code-art.webp'}[promo.id];
+  const title=mobile&&promo.id==='pickup'?'Скидка 10% на самовывоз':promo.title.join(' ');
+  const description=mobile&&promo.id==='pickup'?'Выберите самовывоз при оформлении':promo.description;
   const actionText=promo.id==='combo'?'Собрать набор':promo.id==='pickup'
-    ?'Выбрать пиццу':'Активировать PIZZA40';
+    ?'Выбрать пиццу':mobile?'Активировать':'Активировать PIZZA40';
   function applyPromo(){
     setPromoCode('PIZZA40');
     navigate(hasCart?'/cart':'/menu/pizza');
   }
   return <article className={'bmp-offer-card bmp-offer-card--'+promo.theme}>
-    <div className="bmp-offer-photo" style={background} aria-hidden="true"/>
+    {mobile?<div className="bmp-offer-photo bmp-offer-photo--mobile" aria-hidden="true"><img src={base+'media/promotions/'+mobileArt} alt="" decoding="async"/></div>:<div className="bmp-offer-photo" style={background} aria-hidden="true"/>}
     <div className="bmp-offer-info">
-      <span className="bmp-offer-badge">{promo.label}</span>
-      <h2>{promo.title.join(' ')}</h2>
-      <p className="bmp-offer-description">{promo.description}</p>
+      {(!mobile||promo.id==='combo')&&<span className="bmp-offer-badge">{promo.label}</span>}
+      <h2>{title}</h2>
+      <p className="bmp-offer-description">{description}</p>
       {promo.id==='code'
         ?<button type="button" className="bmp-offer-action" onClick={applyPromo}>
           <Copy size={17} strokeWidth={1.9} aria-hidden="true"/>{actionText}
@@ -41,14 +44,15 @@ function PromotionCard({promo}:{promo:Promotion}){
   </article>;
 }
 
-export function PromotionsPage(){
-  return <section className="bmp-promotions-page" aria-labelledby="bmp-promotions-heading">
+export function PromotionsPage({layout='mobile'}:{layout?:'mobile'|'desktop'}={}){
+  const mobile=layout==='mobile';
+  return <section className={'bmp-promotions-page bmp-promotions-page--'+layout} aria-labelledby="bmp-promotions-heading">
     <header className="bmp-offers-heading">
       <h1 id="bmp-promotions-heading">Акции</h1>
       <p>Вкусные поводы заказать пиццу</p>
     </header>
     <div className="bmp-offers-grid">
-      {promotions.map(promo=><PromotionCard key={promo.id} promo={promo}/>)}
+      {promotions.map(promo=><PromotionCard key={promo.id} promo={promo} mobile={mobile}/>)}
     </div>
     <p className="bmp-offers-bottom">
       <BadgePercent size={18} strokeWidth={1.8} aria-hidden="true"/>
