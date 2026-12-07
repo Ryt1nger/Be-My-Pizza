@@ -1,0 +1,19 @@
+/* Only desktop menu product cards. Do not affect home, favorites, or mobile. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+ .bmp-desktop [data-bmp-menu-motion] :is(.bmp-pizza-card,.bmp-menu-small-card,.d-product)[data-bmp-menu-card-enter]{
+  animation:bmp-menu-card-in 320ms cubic-bezier(.22,.72,.24,1) both;
+ }
+ .bmp-desktop [data-bmp-menu-motion] [data-bmp-menu-motion-ghost]{
+  z-index:0;pointer-events:none!important;user-select:none;animation:bmp-menu-card-out 220ms ease-out both;
+ }
+ .bmp-desktop [data-bmp-menu-motion] [data-bmp-menu-motion-ghost] *{pointer-events:none!important;}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .bmp-desktop [data-bmp-menu-motion] :is(.d-product-art,.bmp-pizza-card>div:first-child>button:first-child,.bmp-menu-small-card>button:first-child) img{
+  transition:scale 300ms cubic-bezier(.22,.72,.24,1);
+ }
+ .bmp-desktop [data-bmp-menu-motion] :is(.d-product,.bmp-pizza-card,.bmp-menu-small-card):hover :is(.d-product-art,.bmp-pizza-card>div:first-child>button:first-child,.bmp-menu-small-card>button:first-child) img{scale:1.03;}
+}
+@keyframes bmp-menu-card-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes bmp-menu-card-out{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.bmp-desktop [data-bmp-menu-motion] [data-bmp-menu-motion-ghost]{display:none!important;}}

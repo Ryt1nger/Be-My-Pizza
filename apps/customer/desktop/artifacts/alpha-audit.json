@@ -1,0 +1,212 @@
+[
+  {
+    "path": "src/assets/promotions/combo-owner.webp",
+    "width": 1400,
+    "height": 815,
+    "clear_pixels": 378936,
+    "opaque_pixels": 661
+  },
+  {
+    "path": "src/assets/promotions/pickup-pizza-alpha.webp",
+    "width": 1600,
+    "height": 533,
+    "clear_pixels": 437997,
+    "opaque_pixels": 405002
+  },
+  {
+    "path": "src/assets/promotions/pizza40-pizza-alpha.webp",
+    "width": 1600,
+    "height": 533,
+    "clear_pixels": 406752,
+    "opaque_pixels": 345767
+  },
+  {
+    "path": "src/assets/support/pizza-support.webp",
+    "width": 1000,
+    "height": 1000,
+    "clear_pixels": 443255,
+    "opaque_pixels": 271
+  },
+  {
+    "path": "src/assets/transparent/cart/chicken-bbq.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 27723,
+    "opaque_pixels": 60049
+  },
+  {
+    "path": "src/assets/transparent/cart/chicken-mushrooms.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 27051,
+    "opaque_pixels": 60893
+  },
+  {
+    "path": "src/assets/transparent/cart/eggplant-nuts.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 27655,
+    "opaque_pixels": 60113
+  },
+  {
+    "path": "src/assets/transparent/cart/four-cheeses.webp",
+    "width": 380,
+    "height": 380,
+    "clear_pixels": 42019,
+    "opaque_pixels": 99509
+  },
+  {
+    "path": "src/assets/transparent/cart/ham-bacon.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 28201,
+    "opaque_pixels": 59859
+  },
+  {
+    "path": "src/assets/transparent/cart/margherita.webp",
+    "width": 380,
+    "height": 380,
+    "clear_pixels": 43545,
+    "opaque_pixels": 97999
+  },
+  {
+    "path": "src/assets/transparent/cart/pear-gorgonzola.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 26847,
+    "opaque_pixels": 60863
+  },
+  {
+    "path": "src/assets/transparent/cart/pepperoni.webp",
+    "width": 380,
+    "height": 380,
+    "clear_pixels": 43710,
+    "opaque_pixels": 97834
+  },
+  {
+    "path": "src/assets/transparent/cart/tuna.webp",
+    "width": 300,
+    "height": 300,
+    "clear_pixels": 28476,
+    "opaque_pixels": 59640
+  },
+  {
+    "path": "src/assets/transparent/hero/auth-hero.webp",
+    "width": 480,
+    "height": 498,
+    "clear_pixels": 179219,
+    "opaque_pixels": 57121
+  },
+  {
+    "path": "src/assets/transparent/hero/hero-user.webp",
+    "width": 480,
+    "height": 853,
+    "clear_pixels": 297136,
+    "opaque_pixels": 106218
+  },
+  {
+    "path": "src/assets/transparent/products/berry-mors.webp",
+    "width": 1000,
+    "height": 1000,
+    "clear_pixels": 814964,
+    "opaque_pixels": 175810
+  },
+  {
+    "path": "src/assets/transparent/products/cheese-sticks.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 514488,
+    "opaque_pixels": 394192
+  },
+  {
+    "path": "src/assets/transparent/products/chicken-bbq.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 451195,
+    "opaque_pixels": 457410
+  },
+  {
+    "path": "src/assets/transparent/products/chicken-mushrooms.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 445061,
+    "opaque_pixels": 463387
+  },
+  {
+    "path": "src/assets/transparent/products/eggplant-nuts.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 414683,
+    "opaque_pixels": 491974
+  },
+  {
+    "path": "src/assets/transparent/products/four-cheeses.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 414468,
+    "opaque_pixels": 491041
+  },
+  {
+    "path": "src/assets/transparent/products/french-fries.webp",
+    "width": 1000,
+    "height": 1000,
+    "clear_pixels": 572099,
+    "opaque_pixels": 415051
+  },
+  {
+    "path": "src/assets/transparent/products/ham-bacon.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 454392,
+    "opaque_pixels": 454191
+  },
+  {
+    "path": "src/assets/transparent/products/margherita.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 446747,
+    "opaque_pixels": 461480
+  },
+  {
+    "path": "src/assets/transparent/products/nuggets.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 528353,
+    "opaque_pixels": 380853
+  },
+  {
+    "path": "src/assets/transparent/products/pear-gorgonzola.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 432307,
+    "opaque_pixels": 476442
+  },
+  {
+    "path": "src/assets/transparent/products/pepperoni.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 449321,
+    "opaque_pixels": 458914
+  },
+  {
+    "path": "src/assets/transparent/products/potato-wedges.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 510087,
+    "opaque_pixels": 398312
+  },
+  {
+    "path": "src/assets/transparent/products/sweet-potato-fries.webp",
+    "width": 1000,
+    "height": 1000,
+    "clear_pixels": 552776,
+    "opaque_pixels": 434572
+  },
+  {
+    "path": "src/assets/transparent/products/tuna.webp",
+    "width": 960,
+    "height": 960,
+    "clear_pixels": 437092,
+    "opaque_pixels": 471205
+  }
+]

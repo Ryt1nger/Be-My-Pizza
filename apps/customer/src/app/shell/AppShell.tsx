@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, ChevronRight, ClipboardList, Headset,
-  Info, MapPin, ShoppingCart, UserRound, X
+  Info, MapPin, UserRound, X
 } from 'lucide-react';
 import { BrandLogo } from '@/shared/ui/BrandLogo';
 import { BrandIcon } from '@/shared/ui/BrandIcon';
@@ -10,6 +10,8 @@ import { NavTabIcon } from '@/shared/ui/NavTabIcon';
 import { useProductSheetStore } from '@/features/product/productSheetStore';
 import { ProductModal } from '@/shared/ui/ProductModal';
 import { useCartStore } from '@/features/cart/cartStore';
+import { MobileCartBar } from '@/features/cart/MobileCartBar';
+import './mobile-cart-bar.css';
 
 const tabs = [
   {to:'/',name:'Главная',icon:'home'},
@@ -51,11 +53,15 @@ export function AppShell(){
   const drawerTriggerRef=useRef<HTMLButtonElement>(null);
   const location=useLocation();
   const isCartPage=location.pathname.replace(/\/+$/, '')==='/cart';
-  const hideHeaderCart=isCartPage||location.pathname.replace(/\/+$/, '')==='/profile';
+  const path=location.pathname.replace(/\/+$/, '')||'/';
+  const hideHeaderCart=isCartPage||path==='/profile'||path==='/checkout';
+  const cartBarEligible=!isCartPage&&path!=='/checkout'&&path!=='/profile'&&!path.startsWith('/orders')&&!path.startsWith('/product/');
   const menuFlowActive=isCartPage||location.pathname==='/checkout';
   const cartCount=useCartStore(s=>s.lines.reduce((sum,line)=>sum+line.quantity,0));
   const selectedProductId=useProductSheetStore(s=>s.productId);
+  const editKey=useProductSheetStore(s=>s.editKey);
   const closeProduct=useProductSheetStore(s=>s.closeProduct);
+  const cartBarVisible=cartBarEligible&&cartCount>0&&!drawerOpen&&!selectedProductId;
 
   useEffect(()=>{
     // Fixed actions stay mounted; only the individual glass layers fade in.
@@ -109,7 +115,7 @@ export function AppShell(){
 
   const closeDrawer=()=>setDrawerOpen(false);
 
-  return <div className={'min-h-dvh bg-background text-ink'+(isCartPage?' bmp-cart-route':'')}>
+  return <div className={'min-h-dvh bg-background text-ink'+(isCartPage?' bmp-cart-route':'')+(cartBarEligible&&cartCount>0?' bmp-has-mobile-cart':'')}>
     <header ref={headerRef} className="relative z-20 bg-transparent">
       <div className="relative mx-auto flex h-[56px] max-w-[1280px] items-center justify-center px-4 sm:h-[64px] sm:px-6 md:h-[74px] md:justify-between md:px-8">
         <Link to="/" aria-label="Главная — Be My Pizza" className="shrink-0"><BrandLogo/></Link>
@@ -124,7 +130,7 @@ export function AppShell(){
       </div>
     </header>
 
-    {/* Single persistent pair of mobile buttons, never replaced on scroll. */}
+    {/* Mobile cart lives above the bottom navigation, never in the header. */}
     <div className="pointer-events-none fixed inset-x-0 top-[max(6px,env(safe-area-inset-top))] z-[48] px-4 sm:top-[max(10px,env(safe-area-inset-top))] sm:px-6 md:hidden">
       <div className="mx-auto flex max-w-[1280px] items-center justify-between">
         {location.pathname==='/profile'?<span className="h-[44px] w-[44px]" aria-hidden="true"/>:
@@ -133,17 +139,13 @@ export function AppShell(){
           className={'bmp-header-action pointer-events-auto '+(isScrolled?'bmp-header-action--glass':'')}>
           <BurgerGlyph/>
         </button>}
-        {hideHeaderCart?<span aria-hidden="true" className="h-[44px] w-[44px]"/>:
-        <Link to="/cart" aria-label={cartCount>0?'Корзина: '+cartCount+' товаров':'Корзина'}
-          className={'bmp-header-action pointer-events-auto '+(isScrolled?'bmp-header-action--glass':'')}>
-          <ShoppingCart size={28} strokeWidth={2.35} className="relative z-10 block text-[#145421]" aria-hidden="true"/>
-          {cartCount>0&&<span className="absolute -right-[3px] -top-[3px] z-20 grid min-h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">{cartCount>99?'99+':cartCount}</span>}
-        </Link>}
+        <span aria-hidden="true" className="h-[44px] w-[44px]"/>
       </div>
     </div>
 
     <main key={location.pathname} className="bmp-app-main bmp-page-enter mx-auto min-h-[calc(100dvh-135px)] max-w-[1280px] px-4 pb-[108px] pt-0 md:px-8 md:pb-16 md:pt-5"><Outlet/></main>
 
+    {cartBarVisible&&<MobileCartBar/>}
     <div aria-hidden="true" className="bmp-bottom-gap-mask fixed bottom-0 left-0 right-0 z-[39] md:hidden"/>
     <nav aria-label="Нижняя навигация"
       className="bmp-mobile-dock bmp-bottom-glass fixed bottom-[max(8px,env(safe-area-inset-bottom))] left-[11px] right-[11px] z-40 grid h-[76px] grid-cols-5 overflow-hidden rounded-[28px] px-[3px] md:hidden">
@@ -213,13 +215,13 @@ export function AppShell(){
             <MapPin size={26} strokeWidth={2} aria-hidden="true" className="bmp-drawer-location-icon"/>
             <div className="bmp-drawer-address">
               <strong>Орехово</strong>
-              <span>Доставка ~ 30 мин</span>
+              <span>Условия доставки уточняются</span>
             </div>
             <Link to="/delivery" onClick={closeDrawer} className="bmp-drawer-change">Изменить</Link>
           </div>
         </div>
       </aside>
     </div>
-    {selectedProductId&&<ProductModal key={selectedProductId} productId={selectedProductId} onClose={closeProduct}/>}
+    {selectedProductId&&!path.startsWith('/product/')&&<ProductModal key={selectedProductId+':'+(editKey??'new')} productId={selectedProductId} editKey={editKey} onClose={closeProduct}/>}
   </div>;
 }

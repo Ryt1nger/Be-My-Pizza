@@ -7,6 +7,9 @@ import {
 } from 'lucide-react';
 import { catalogGateway } from '@/api';
 import { useCartStore } from '@/features/cart/cartStore';
+import { getCartQuote } from '@/features/cart/cartQuote';
+import { useCheckoutDraft } from '@/features/orders/checkoutDraft';
+import { useAccountAuth } from '@/features/account/authClient';
 import {
   useOrdersStore, orderRub, type DeliveryTiming, type Fulfillment,
   type OrderItem, type PaymentMethod
@@ -32,6 +35,7 @@ function SbpMark(){
 
 export function CheckoutPage(){
   const navigate=useNavigate();
+  const {session,ready}=useAccountAuth();
   const lines=useCartStore(state=>state.lines);
   const promoCode=useCartStore(state=>state.promoCode);
   const clearCart=useCartStore(state=>state.clear);
@@ -39,18 +43,17 @@ export function CheckoutPage(){
   const {data:products=[],isLoading,isError}=useQuery({
     queryKey:['catalog','checkout'],queryFn:()=>catalogGateway.getProducts()
   });
-  const [fulfillment,setFulfillment]=useState<Fulfillment>('delivery');
-  const [address,setAddress]=useState('');
-  const [entrance,setEntrance]=useState('');
-  const [floor,setFloor]=useState('');
-  // Delivery instructions and pickup notes are separate drafts.
-  const [deliveryComment,setDeliveryComment]=useState('');
-  const [pickupComment,setPickupComment]=useState('');
+  const draft=useCheckoutDraft();
+  const {fulfillment,address,entrance,floor,deliveryComment,pickupComment,timing,scheduledAt,payment,contactName,contactPhone}=draft;
+  const setFulfillment=(value:Fulfillment)=>draft.patch({fulfillment:value});
+  const setAddress=(value:string)=>draft.patch({address:value});
+  const setEntrance=(value:string)=>draft.patch({entrance:value});
+  const setFloor=(value:string)=>draft.patch({floor:value});
   const comment=fulfillment==='pickup'?pickupComment:deliveryComment;
-  const setComment=fulfillment==='pickup'?setPickupComment:setDeliveryComment;
-  const [timing,setTiming]=useState<DeliveryTiming>('asap');
-  const [scheduledAt,setScheduledAt]=useState('');
-  const [payment,setPayment]=useState<PaymentMethod>('online');
+  const setComment=(value:string)=>draft.patch(fulfillment==='pickup'?{pickupComment:value}:{deliveryComment:value});
+  const setTiming=(value:DeliveryTiming)=>draft.patch({timing:value});
+  const setScheduledAt=(value:string)=>draft.patch({scheduledAt:value});
+  const setPayment=(value:PaymentMethod)=>draft.patch({payment:value});
   const [error,setError]=useState('');
 
   const orderItems=useMemo(()=>{
@@ -71,18 +74,16 @@ export function CheckoutPage(){
       }];
     });
   },[lines,products]);
-  const subtotal=orderItems.reduce((sum,item)=>sum+item.unitPrice*item.line.quantity,0);
-  const pickupDiscount=fulfillment==='pickup'?Math.round(subtotal*.10):0;
-  const promoDiscount=promoCode==='PIZZA40'?Math.min(40,subtotal-pickupDiscount):0;
+  const quote=getCartQuote(lines,products,promoCode,fulfillment==='pickup');
+  const {subtotal,pickupDiscount,promoDiscount,total}=quote;
   const discount=pickupDiscount+promoDiscount;
-  const total=subtotal-discount;
   const qty=orderItems.reduce((sum,item)=>sum+item.line.quantity,0);
   const localNow=new Date(Date.now()-new Date().getTimezoneOffset()*60_000)
     .toISOString().slice(0,16);
 
   function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(isLoading||isError||!lines.length||orderItems.length!==lines.length){
+    if(!ready||isLoading||isError||!lines.length||orderItems.length!==lines.length||!quote.complete){
       setError('Состав заказа не загрузился. Вернитесь в корзину.');
       return;
     }
@@ -96,9 +97,14 @@ export function CheckoutPage(){
       document.getElementById('bmp-checkout-time')?.focus();
       return;
     }
+    if(contactPhone.trim()&&(!/^\+?[\d\s()\-]{10,20}$/.test(contactPhone.trim())||!/^\d{10,15}$/.test(contactPhone.replace(/\D/g,'')))){
+      setError('Проверьте номер телефона.');
+      document.getElementById('bmp-checkout-phone')?.focus();return;
+    }
     setError('');
     // Demo only. No payment gateway, order API or actual restaurant acceptance.
     const id=placeDemoOrder({
+      ownerId:session?.user.id??null,
       fulfillment,
       address:fulfillment==='delivery'?address.trim():'',
       entrance:fulfillment==='delivery'?entrance.trim():'',
@@ -108,9 +114,14 @@ export function CheckoutPage(){
       payment,items:orderItems,subtotal,discount,promoCode,total
     });
     clearCart();
+    draft.reset();
     navigate('/orders/'+encodeURIComponent(id),{replace:true});
   }
 
+  if(!lines.length)return <section className="bmp-order-page bmp-checkout-page">
+    <h1 className="bmp-display text-3xl">Доставка и оплата</h1>
+    <div className="bmp-orders-empty" role="status"><h2>Корзина пуста</h2><p>Добавьте блюда в корзину, чтобы перейти к оформлению.</p><Link className="bmp-order-primary-action" to="/menu">Перейти в меню <ArrowRight size={20}/></Link></div>
+  </section>;
   return <section className="bmp-order-page bmp-checkout-page" aria-labelledby="bmp-checkout-heading">
     <div className="bmp-order-titlebar">
       <Link to="/cart" className="bmp-order-back" aria-label="Вернуться в корзину">
@@ -172,6 +183,13 @@ export function CheckoutPage(){
         </span>
       </div>}
 
+      <fieldset className="bmp-checkout-group">
+        <legend>Контактные данные</legend>
+        <div className="bmp-checkout-input-row">
+          <label className="bmp-checkout-input-card"><span><small>Имя (необязательно в демо)</small><input type="text" autoComplete="off" maxLength={80} value={contactName} onChange={event=>draft.patch({contactName:event.target.value})} placeholder="Имя"/></span></label>
+          <label className="bmp-checkout-input-card" htmlFor="bmp-checkout-phone"><span><small>Телефон (необязательно в демо)</small><input id="bmp-checkout-phone" type="tel" inputMode="tel" autoComplete="off" maxLength={20} value={contactPhone} onChange={event=>{draft.patch({contactPhone:event.target.value});setError('');}} placeholder="+7 (000) 000-00-00"/></span></label>
+        </div>
+      </fieldset>
       <label className="bmp-checkout-input-card bmp-checkout-comment" htmlFor="bmp-checkout-comment">
         <MessageSquareText size={26} strokeWidth={1.8} aria-hidden="true"/>
         <span><small>{fulfillment==='pickup'?'Комментарий к самовывозу':'Комментарий к заказу'}</small>
@@ -227,12 +245,11 @@ export function CheckoutPage(){
       {pickupDiscount>0&&<p className="bmp-checkout-discount">Самовывоз −10%: {orderRub(pickupDiscount)}</p>}
       {promoDiscount>0&&<p className="bmp-checkout-discount">Промокод {promoCode}: скидка {orderRub(promoDiscount)}</p>}
       <p className="bmp-checkout-demo-note">
-        Демоверсия: заказ сохранится только на этом устройстве.
-        Деньги не списываются, информация в пиццерию не отправляется.
+        Приём заказов пока не подключён. Вы можете сохранить состав заказа на этом устройстве. Пиццерия его не получит, оплата не проводится. Не вводите реальные контактные данные.
       </p>
       {error&&<p className="bmp-checkout-error" role="alert">{error}</p>}
-      <button type="submit" className="bmp-checkout-submit" disabled={isLoading||isError||!lines.length}>
-        Оформить заказ <ArrowRight size={24} strokeWidth={2.25} aria-hidden="true"/>
+      <button type="submit" className="bmp-checkout-submit" disabled={!ready||isLoading||isError||!lines.length||!quote.complete}>
+        Сохранить заказ <ArrowRight size={24} strokeWidth={2.25} aria-hidden="true"/>
       </button>
       {(!lines.length||isError)&&<Link to="/cart" className="bmp-checkout-cart-link">
         {isLoading?'Загружаем состав заказа…':'Вернуться в корзину'}

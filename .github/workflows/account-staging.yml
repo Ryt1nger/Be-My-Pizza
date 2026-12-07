@@ -1,0 +1,34 @@
+name: Account staging integration (not guest release)
+on:
+  pull_request:
+    paths:
+      - 'apps/customer/src/features/account/**'
+      - 'apps/customer/.env.staging'
+      - 'supabase/**'
+      - 'scripts/staging-api-probe.mjs'
+      - '.github/workflows/account-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Build staging account review
+        env:
+          VITE_DEMO_PAGES: 'true'
+          VITE_PUBLIC_BASE: /
+        run: npm run build:staging
+      - name: Retain staging review without publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-staging-review
+          path: apps/customer/dist/
+          retention-days: 7
+      - name: Check real staging Auth and profile API
+        run: node scripts/staging-api-probe.mjs

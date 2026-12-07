@@ -1,0 +1,40 @@
+/* V7: one horizontal flex rail, using the exact original PizzaProductCard
+   and the same catalog style scope as the category page. No legacy home grid. */
+@media (min-width:1024px){
+ .bmp-desktop .d-home .d-home-catalog{width:100%;min-width:0;}
+ .bmp-desktop .d-home .d-home-catalog .d-home-rail-v7{
+  --d-popular-gap:clamp(16px,1.55vw,26px);
+  --d-home-card-width:calc((100% - 2 * var(--d-popular-gap))/3);
+  display:flex;flex-flow:row nowrap;align-items:stretch;justify-content:flex-start;
+  width:100%;min-width:0;max-width:100%;margin:0;gap:var(--d-popular-gap);
+  overflow-x:hidden;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-y;
+  scroll-snap-type:none;scroll-behavior:auto;
+  padding:4px 0 16px;scrollbar-width:none;
+ }
+ .bmp-desktop .d-home .d-home-rail-v7>article{
+  flex:0 0 var(--d-home-card-width);width:var(--d-home-card-width);min-width:0;max-width:none;
+  min-height:clamp(218px,15.4vw,256px);
+ }
+ .bmp-desktop .d-home .d-home-rail-v7 .d-product-art img{object-fit:contain;object-position:center;}
+ .bmp-desktop .d-home .d-home-rail-v7 .d-product-name{overflow-wrap:anywhere;}
+ .bmp-desktop .d-popular-title{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+ .bmp-desktop .d-popular-total{font-size:14px;color:var(--d-muted);white-space:nowrap;}
+ .bmp-desktop .d-popular-actions,.bmp-desktop .d-popular-arrows{display:flex;align-items:center;gap:10px;}
+ .bmp-desktop .d-popular-actions{gap:20px;}
+ .bmp-desktop .d-popular-actions>a{display:flex;align-items:center;gap:8px;font-size:clamp(15px,1.15vw,19px);font-weight:500;white-space:nowrap;}
+ .bmp-desktop .d-popular-actions>a:hover{color:var(--d-primary);text-decoration:underline;}
+ .bmp-desktop .d-popular-arrow{width:44px;height:44px;border:1px solid var(--d-border);background:var(--d-surface);}
+ .bmp-desktop .d-popular-arrow:disabled{opacity:.35;cursor:default;background:var(--d-surface);}
+ .bmp-desktop .d-home .d-home-rail-v7::-webkit-scrollbar{display:none;}
+}
+@media (min-width:1024px) and (max-width:1399px){
+ .bmp-desktop .d-home .d-home-catalog .d-home-rail-v7{--d-home-card-width:calc((100% - var(--d-popular-gap))/2);}
+}
+
+/* V8: homepage product surfaces only, sampled from the warm cream reference.
+   The existing card dimensions, transparent photos, controls and promo colors stay intact. */
+@media (min-width:1024px){
+ .bmp-desktop .d-home .d-home-catalog .d-home-rail-v7>article{
+  background:linear-gradient(125deg,#faeee4 0%,#fff8f1 57%,#faf5ef 100%);
+ }
+}
